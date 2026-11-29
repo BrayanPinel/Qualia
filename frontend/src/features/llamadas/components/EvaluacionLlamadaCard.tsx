@@ -2,68 +2,73 @@ import { Link } from 'react-router-dom'
 import { Badge } from '../../../shared/components/Badge'
 import { BadgeOficial } from '../../../shared/components/estadosBadge'
 import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVista'
-import { Tarjeta } from '../../../shared/components/Tarjeta'
-import { useConsulta } from '../../../shared/hooks/useConsulta'
 import type { Rol } from '../../../shared/types/comunes.types'
 import { formatearNumero } from '../../../shared/utils/formato'
-import { obtenerEvaluacion } from '../api/llamadasApi'
-import { ETIQUETA_ESTADO_EVALUACION } from '../types/llamada.types'
-import { CLASE_ENLACE_ACCION } from '../utils/estilos'
 import { DisputarBoton } from '../../disputas/components/DisputarBoton'
-import { CriterioEvaluacionCard } from './CriterioEvaluacionCard'
+import { ETIQUETA_ESTADO_EVALUACION, type EvaluacionDto, type EvidenciaDto } from '../types/llamada.types'
+import { CLASE_ENLACE_ACCION } from '../utils/estilos'
+import { ListaCriteriosEvaluacion } from './ListaCriteriosEvaluacion'
 
 interface PropsEvaluacion {
   llamadaId: string
   rol: Rol
-  claveEstado: string
-  onSaltar: (segundos: number) => void
+  evaluacion: EvaluacionDto | undefined
+  error: string | undefined
+  onReintentar: () => void
+  criterioSeleccionado: string
+  onSeleccionar: (criterioId: string) => void
+  onEvidencia: (evidencia: EvidenciaDto) => void
 }
 
-/** Evaluación de la llamada: puntaje total, carácter oficial y resultado por criterio con su evidencia. */
-export function EvaluacionLlamadaCard({ llamadaId, rol, claveEstado, onSaltar }: PropsEvaluacion) {
-  const { datos, error, cargando, recargar } = useConsulta(`evaluacion-${llamadaId}-${claveEstado}`, () =>
-    obtenerEvaluacion(llamadaId),
-  )
-
-  const revisar = datos?.requiereRevision && rol === 'Supervisor' && (
+/** Evaluación de la llamada: puntaje total, carácter oficial y los criterios, uno abierto con su justificación y evidencias. */
+export function EvaluacionLlamadaCard({
+  llamadaId,
+  rol,
+  evaluacion,
+  error,
+  onReintentar,
+  criterioSeleccionado,
+  onSeleccionar,
+  onEvidencia,
+}: PropsEvaluacion) {
+  const revisar = evaluacion?.requiereRevision && rol === 'Supervisor' && (
     <Link to={`/revision/${llamadaId}`} className={`${CLASE_ENLACE_ACCION} border border-borde`}>
       Revisar evaluación
     </Link>
   )
-
   // El Agente puede disputar su evaluación solo cuando ya es oficial (módulo de disputas).
-  const disputar = datos?.oficial && rol === 'Agente' && <DisputarBoton evaluacionId={datos.id} />
+  const disputar = evaluacion?.oficial && rol === 'Agente' && <DisputarBoton evaluacionId={evaluacion.id} />
 
   return (
-    <Tarjeta titulo="Evaluación" acciones={revisar || disputar || undefined}>
-      {error && <EstadoError mensaje={error} onReintentar={recargar} />}
-      {!error && !datos && cargando && <EstadoCarga texto="Cargando evaluación…" />}
-      {!error && datos && (
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 rounded-lg bg-alabastro px-5 py-4">
-            <div>
+    <section className="flex flex-col gap-4" aria-label="Evaluación">
+      <div className="rounded-lg border border-borde bg-superficie px-6 py-5">
+        {error && <EstadoError mensaje={error} onReintentar={onReintentar} />}
+        {!error && !evaluacion && <EstadoCarga texto="Cargando evaluación…" />}
+        {!error && evaluacion && (
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-col gap-1">
               <p className="text-meta text-texto-secundario">Puntaje total</p>
-              <p className="font-titulo text-h1 font-bold tabular-nums">{formatearNumero(datos.puntajeTotal)}</p>
-            </div>
-            <div className="flex flex-col items-end gap-2">
-              <div className="flex flex-wrap justify-end gap-2">
-                <BadgeOficial requiereRevision={!datos.oficial} />
-                <Badge tono="neutro" sinIcono>
-                  {ETIQUETA_ESTADO_EVALUACION[datos.estado]}
-                </Badge>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-titulo text-h1 font-bold tabular-nums">{formatearNumero(evaluacion.puntajeTotal)}</span>
+                <BadgeOficial requiereRevision={!evaluacion.oficial} />
+                <Badge tono="neutro" sinIcono>{ETIQUETA_ESTADO_EVALUACION[evaluacion.estado]}</Badge>
               </div>
               <p className="text-meta text-texto-secundario">
-                IA {datos.modoIA === 'Simulado' ? 'simulada' : 'real'} · {datos.modeloUsado} · Revisión {datos.revision}
+                IA {evaluacion.modoIA === 'Simulado' ? 'simulada' : 'real'} · {evaluacion.modeloUsado} · Revisión {evaluacion.revision}
               </p>
             </div>
+            {(revisar || disputar) && <div className="flex flex-wrap gap-2">{revisar || disputar}</div>}
           </div>
-          <div className="flex flex-col gap-4">
-            {datos.criterios.map((c) => (
-              <CriterioEvaluacionCard key={c.criterioId} criterio={c} onSaltar={onSaltar} />
-            ))}
-          </div>
-        </div>
+        )}
+      </div>
+      {!error && evaluacion && (
+        <ListaCriteriosEvaluacion
+          criterios={evaluacion.criterios}
+          seleccionado={criterioSeleccionado}
+          onSeleccionar={onSeleccionar}
+          onEvidencia={onEvidencia}
+        />
       )}
-    </Tarjeta>
+    </section>
   )
 }
