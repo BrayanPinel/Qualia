@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#18181B"/><circle cx="15" cy="15" r="7.5" fill="none" stroke="#F8F7F4" stroke-width="3.5"/><path d="M19.5 19.5 24.5 24.5" stroke="#F8F7F4" stroke-width="3.5" stroke-linecap="round"/></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 140 140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(0.986182,0,0,0.986182,1.953422,2.939604)">
+        <path d="M104,0C122.765,0 138,15.235 138,34L138,102C138,120.765 122.765,136 104,136L34,136C15.235,136 0,120.765 0,102L0,34C0,15.235 15.235,0 34,0L104,0Z" style="fill:rgb(17,17,20);"/>
+    </g>
+    <g transform="matrix(0.986182,0,0,0.986182,-0.650059,-4.154551)">
+        <path d="M67.156,29.915C88.808,29.915 106.386,47.493 106.386,69.145C106.386,90.796 88.808,108.375 67.156,108.375C45.505,108.375 27.926,90.796 27.926,69.145C27.926,47.493 45.505,29.915 67.156,29.915ZM67.156,49.53C77.982,49.53 86.771,58.319 86.771,69.145C86.771,79.97 77.982,88.76 67.156,88.76C56.331,88.76 47.541,79.97 47.541,69.145C47.541,58.319 56.331,49.53 67.156,49.53Z" style="fill:rgb(241,237,230);"/>
+    </g>
+    <g transform="matrix(0.710955,-0.809019,0.909993,0.79969,-66.913974,100.91812)">
+        <rect x="101.002" y="80.028" width="11.378" height="24.409" style="fill:rgb(241,237,230);"/>
+    </g>
+    <g transform="matrix(0.649207,-0.742352,0.742352,0.649207,-31.879279,117.357767)">
+        <rect x="111.602" y="55.61" width="2.042" height="36.379" style="fill:rgb(17,17,20);"/>
+    </g>
+</svg>
