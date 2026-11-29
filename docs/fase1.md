@@ -463,7 +463,7 @@ CambiarSuscripcionDto {
   planId: id, estado: EstadoSuscripcion, fechaVencimiento: datetime,
   permiteExcedente: boolean, motivo: string
 }
-GuardarCampanaDto { nombre: string, activa: boolean }
+GuardarCampanaDto { nombre: string, activa: boolean, idioma?: "es" | "es-419" | "en" | "pt-BR" }  // idioma de las grabaciones para Deepgram; al crear, "es" por defecto; al editar, omitido conserva el actual
 CrearRubricaDto { nombre: string, criterios: CriterioEntradaDto[] }
 CriterioEntradaDto {
   nombre: string, descripcion: string, peso: decimal,
@@ -513,7 +513,7 @@ UsuarioDto { id: id, empresaId: id, nombre: string, email: string, rol: RolEmpre
 SuscripcionDto { id: id, empresaId: id, planId: id, estado: EstadoSuscripcion, fechaVencimiento: datetime, permiteExcedente: boolean }
 ConsumoDto { empresaId: id, periodo: string, minutosContratados: decimal, minutosReservados: decimal, minutosFacturables: decimal, minutosDisponibles: decimal, minutosExcedentes: decimal }
 EmpresaComercialDto { empresaId: id, codigo: string, nombre: string, estado: EstadoEmpresa, suscripcion?: SuscripcionDto, consumo?: ConsumoDto }
-CampanaDto { id: id, empresaId: id, nombre: string, activa: boolean, rubricaActivaId?: id }
+CampanaDto { id: id, empresaId: id, nombre: string, activa: boolean, rubricaActivaId?: id, idioma: string }
 RubricaDto { id: id, empresaId: id, campanaId: id, nombre: string, version: integer, estado: EstadoRubrica, criterios: CriterioDto[] }
 CriterioDto { id: id, nombre: string, descripcion: string, peso: decimal, esCritico: boolean, umbralCumplimiento: decimal }
 EvaluacionAceptadaDto { llamadaId: id, empresaId: id, estado: EstadoLlamada, seguimientoUrl: string }

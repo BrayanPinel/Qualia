@@ -148,12 +148,12 @@ GET {{host}}/api/empresas/{{empresaNorte}}/llamadas
 GET {{host}}/api/empresas/{{empresaNorte}}/campanas?pagina=1&tamanoPagina=20
 X-Usuario-Demo: {{adminNorte}}
 
-### B2. Crear campaña (201)
+### B2. Crear campaña (201). idioma opcional: es (por defecto), es-419, en, pt-BR
 POST {{host}}/api/empresas/{{empresaNorte}}/campanas
 X-Usuario-Demo: {{adminNorte}}
 Content-Type: application/json
 
-{ "nombre": "Retención de clientes", "activa": true }
+{ "nombre": "Retención de clientes", "activa": true, "idioma": "es-419" }
 
 ### B3. Actualizar campaña (204)
 PUT {{host}}/api/empresas/{{empresaNorte}}/campanas/{{campanaNorte}}

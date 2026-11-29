@@ -3,12 +3,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { aplicarErroresAlFormulario } from '../../../shared/api/extraerMensajeErrorBackend'
 import { Boton } from '../../../shared/components/Boton'
-import { AlertaFormulario, CampoCasilla, CampoTexto } from '../../../shared/components/Formulario'
+import { AlertaFormulario, CampoCasilla, CampoSelector, CampoTexto } from '../../../shared/components/Formulario'
 import { actualizarCampana, crearCampana } from '../api/campanasApi'
 import { guardarCampanaSchema, type GuardarCampanaFormulario } from '../schemas/campana.schema'
-import type { CampanaDto } from '../types/campana.types'
+import { IDIOMA_PREDETERMINADO, IDIOMAS_TRANSCRIPCION, type CampanaDto } from '../types/campana.types'
 
-const CAMPOS = ['nombre', 'activa'] as const
+const CAMPOS = ['nombre', 'activa', 'idioma'] as const
 
 interface PropsCampanaForm {
   /** Sin campaña se crea una nueva; con campaña se edita. */
@@ -28,7 +28,7 @@ export function CampanaForm({ campana, onGuardada, onCancelar }: PropsCampanaFor
   } = useForm<GuardarCampanaFormulario>({
     resolver: zodResolver(guardarCampanaSchema),
     mode: 'onChange',
-    defaultValues: { nombre: campana?.nombre ?? '', activa: campana?.activa ?? true },
+    defaultValues: { nombre: campana?.nombre ?? '', activa: campana?.activa ?? true, idioma: campana?.idioma ?? IDIOMA_PREDETERMINADO },
   })
 
   const enviar = async (datos: GuardarCampanaFormulario) => {
@@ -46,6 +46,22 @@ export function CampanaForm({ campana, onGuardada, onCancelar }: PropsCampanaFor
     <form onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-5">
       <AlertaFormulario mensaje={errorGeneral} />
       <CampoTexto etiqueta="Nombre" autoComplete="off" error={errors.nombre?.message} {...register('nombre')} />
+      <CampoSelector
+        etiqueta="Idioma de las llamadas"
+        ayuda={
+          campana
+            ? 'Las grabaciones se transcriben en este idioma. Un cambio solo aplica a las llamadas que aún no se transcriben.'
+            : 'Las grabaciones se transcriben en este idioma.'
+        }
+        error={errors.idioma?.message}
+        {...register('idioma')}
+      >
+        {IDIOMAS_TRANSCRIPCION.map((i) => (
+          <option key={i.codigo} value={i.codigo}>
+            {i.nombre}
+          </option>
+        ))}
+      </CampoSelector>
       <CampoCasilla
         etiqueta="Campaña activa"
         ayuda="Solo las campañas activas reciben llamadas nuevas."

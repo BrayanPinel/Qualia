@@ -8,6 +8,7 @@ using Qualia.Application.Common.Seguridad;
 using Qualia.Application.Features.Campanas.Dtos;
 using Qualia.Domain.Entidades;
 using Qualia.Domain.Enums;
+using Qualia.Domain.Servicios;
 
 namespace Qualia.Application.Features.Campanas;
 
@@ -55,7 +56,8 @@ public sealed class GestionCampanas(
                 db.Rubricas
                     .Where(r => r.CampanaId == c.Id && r.Estado == EstadoRubrica.Activa)
                     .Select(r => (Guid?)r.Id)
-                    .FirstOrDefault()))
+                    .FirstOrDefault(),
+                c.Idioma))
             .ToListAsync(ct);
 
         return new PaginaDto<CampanaDto>(items, paginacion.Pagina, paginacion.TamanoPagina, total);
@@ -71,14 +73,15 @@ public sealed class GestionCampanas(
             EmpresaId = admin.EmpresaId,
             Nombre = dto.Nombre!.Trim(),
             Activo = dto.Activa!.Value,
+            Idioma = dto.Idioma ?? IdiomasTranscripcion.Predeterminado,
         };
         db.Campanas.Add(campana);
 
         await auditoria.RegistrarAsync(admin.EmpresaId, admin.UsuarioId, "CrearCampana", "Campana", campana.Id,
-            despues: new { campana.Nombre, Activa = campana.Activo }, cancellationToken: ct);
+            despues: new { campana.Nombre, Activa = campana.Activo, campana.Idioma }, cancellationToken: ct);
         await db.SaveChangesAsync(ct);
 
-        return new CampanaDto(campana.Id, campana.EmpresaId, campana.Nombre, campana.Activo, null);
+        return new CampanaDto(campana.Id, campana.EmpresaId, campana.Nombre, campana.Activo, null, campana.Idioma);
     }
 
     public async Task ActualizarAsync(Guid campanaId, GuardarCampanaDto dto, CancellationToken ct)
@@ -87,13 +90,15 @@ public sealed class GestionCampanas(
         await validadorCampana.ValidarOLanzarAsync(dto, ct);
 
         var campana = await BuscarCampanaAsync(campanaId, ct);
-        var antes = new { campana.Nombre, Activa = campana.Activo };
+        var antes = new { campana.Nombre, Activa = campana.Activo, campana.Idioma };
 
         campana.Nombre = dto.Nombre!.Trim();
         campana.Activo = dto.Activa!.Value;
+        // Solo afecta a las llamadas que se transcriban desde ahora; las ya transcritas no se repiten.
+        campana.Idioma = dto.Idioma ?? campana.Idioma;
 
         await auditoria.RegistrarAsync(admin.EmpresaId, admin.UsuarioId, "ActualizarCampana", "Campana", campana.Id,
-            antes, new { campana.Nombre, Activa = campana.Activo }, ct);
+            antes, new { campana.Nombre, Activa = campana.Activo, campana.Idioma }, ct);
         await db.SaveChangesAsync(ct);
     }
 

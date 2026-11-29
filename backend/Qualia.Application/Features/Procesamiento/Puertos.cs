@@ -33,7 +33,8 @@ public interface ISenalProcesamiento
 
 // ---------------------------- Modelos de los puertos ----------------------------
 
-public sealed record SolicitudTranscripcion(Guid EmpresaId, Guid LlamadaId, string ArchivoRuta, decimal DuracionSeg);
+/// Idioma: código de la campaña de la llamada (IdiomasTranscripcion). Sin él, el transcriptor usa su idioma configurado.
+public sealed record SolicitudTranscripcion(Guid EmpresaId, Guid LlamadaId, string ArchivoRuta, decimal DuracionSeg, string? Idioma = null);
 
 public sealed record SegmentoTranscrito(string Hablante, decimal InicioSeg, decimal FinSeg, string Texto);
 
