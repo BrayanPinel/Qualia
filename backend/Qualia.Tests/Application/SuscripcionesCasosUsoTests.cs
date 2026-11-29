@@ -158,7 +158,7 @@ public sealed class SuscripcionesCasosUsoTests
 
         var consultaPlan = provider.GetRequiredService<IConsultaPlanService>();
         Assert.True(await consultaPlan.TieneFuncionAsync(empresaId, CodigosFuncionPlan.Evaluacion));
-        Assert.False(await consultaPlan.TieneFuncionAsync(empresaId, CodigosFuncionPlan.Disputas));
+        Assert.False(await consultaPlan.TieneFuncionAsync(empresaId, CodigosFuncionPlan.Tendencia));
         Assert.True(await consultaPlan.AdmiteSupervisoresAsync(empresaId, 2));
         Assert.False(await consultaPlan.AdmiteSupervisoresAsync(empresaId, 3));
         Assert.True(await consultaPlan.AdmiteRubricasActivasAsync(empresaId, 1));

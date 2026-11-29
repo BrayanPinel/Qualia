@@ -4,7 +4,6 @@ import { EstadoCarga, EstadoError, EstadoVacio } from '../../../shared/component
 import { Paginador } from '../../../shared/components/Paginador'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
-import type { Rol } from '../../../shared/types/comunes.types'
 import { listarNombresAgentes, listarScorecardsCampana } from '../api/desempenoApi'
 import type { FiltroDesempeno, ScorecardDto } from '../types/desempeno.types'
 import { ScorecardAgenteDetalle } from './ScorecardAgenteDetalle'
@@ -15,11 +14,10 @@ const TAMANO_PAGINA = 10
 interface PropsEquipo {
   filtro: FiltroDesempeno
   campana: string
-  rol: Rol
 }
 
 /** Scorecards de los agentes de una campaña (AdminEmpresa o Supervisor asignado), paginados. */
-export function ScorecardsEquipo({ filtro, campana, rol }: PropsEquipo) {
+export function ScorecardsEquipo({ filtro, campana }: PropsEquipo) {
   const [pagina, setPagina] = useState(1)
   const [viendo, setViendo] = useState<ScorecardDto | null>(null)
   const clave = `${filtro.campanaId}-${filtro.periodo}`
@@ -27,10 +25,8 @@ export function ScorecardsEquipo({ filtro, campana, rol }: PropsEquipo) {
   const { datos, error, cargando, recargar } = useConsulta(`scorecards-${clave}-${pagina}`, () =>
     listarScorecardsCampana(filtro, { pagina, tamanoPagina: TAMANO_PAGINA }),
   )
-  // Solo el AdminEmpresa puede consultar los nombres; el Supervisor ve el identificador del agente.
-  const nombres = useConsulta(`nombres-agentes-${filtro.campanaId}-${rol}`, () =>
-    rol === 'AdminEmpresa' ? listarNombresAgentes(filtro.campanaId) : Promise.resolve([]),
-  )
+  // AdminEmpresa y Supervisor asignado pueden leer el equipo de la campaña.
+  const nombres = useConsulta(`nombres-agentes-${filtro.campanaId}`, () => listarNombresAgentes(filtro.campanaId))
   const nombreAgente = (id: string) => nombres.datos?.find((n) => n.id === id)?.nombre ?? `Agente ${id.slice(-8)}`
 
   return (

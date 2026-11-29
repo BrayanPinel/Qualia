@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { EncabezadoPagina } from '../../../shared/components/EncabezadoPagina'
 import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVista'
+import { AlertaFormulario } from '../../../shared/components/Formulario'
 import { IconoFlechaIzq } from '../../../shared/components/Iconos'
 import { useSesion } from '../../auth/context/useSesion'
 import { useCatalogosLlamadas } from '../hooks/useCatalogosLlamadas'
@@ -22,6 +23,8 @@ export function DetalleLlamadaView() {
   const catalogos = useCatalogosLlamadas(rol)
   const { datos: llamada, error, recargar, enProceso } = useSeguimientoLlamada(id)
   const audio = useRef<ControlAudio>(null)
+  // El error de "Evaluar con IA" va sobre el contenido, no en el encabezado, para no desacomodarlo.
+  const [errorEvaluar, setErrorEvaluar] = useState<string | null>(null)
 
   const saltarA = (segundos: number) => audio.current?.saltarA(segundos)
   const volver = (
@@ -45,7 +48,7 @@ export function DetalleLlamadaView() {
   const acciones = (
     <>
       {volver}
-      {rol === 'Supervisor' && <AccionEvaluar llamada={llamada} onIniciada={recargar} />}
+      {rol === 'Supervisor' && <AccionEvaluar llamada={llamada} onIniciada={recargar} onError={setErrorEvaluar} />}
     </>
   )
 
@@ -53,6 +56,7 @@ export function DetalleLlamadaView() {
     <>
       <EncabezadoPagina titulo={`Llamada ${idCorto(llamada.id)}`} acciones={acciones} />
       <div className="flex flex-col gap-6">
+        <AlertaFormulario mensaje={errorEvaluar} />
         <ResumenLlamadaCard
           llamada={llamada}
           nombreCampana={catalogos.nombreCampana(llamada.campanaId)}

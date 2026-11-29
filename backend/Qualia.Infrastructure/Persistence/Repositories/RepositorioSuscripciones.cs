@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Qualia.Application.Features.Suscripciones.Comun;
+using Qualia.Domain.Enums;
 using Qualia.Domain.Suscripciones;
 
 namespace Qualia.Infrastructure.Persistence.Repositories;
@@ -214,6 +215,12 @@ public sealed class RepositorioSuscripciones : IRepositorioSuscripciones
             .Take(tamanoPagina)
             .ToListAsync(cancellationToken);
 
+        // Empresas es una tabla global (sin filtro por empresa): de ahí salen el código, el nombre y el estado reales.
+        var empresas = await _context.Empresas
+            .AsNoTracking()
+            .Where(e => empresaIds.Contains(e.Id))
+            .ToDictionaryAsync(e => e.Id, cancellationToken);
+
         var items = new List<EmpresaComercialDto>(empresaIds.Count);
         foreach (var empresaId in empresaIds)
         {
@@ -227,11 +234,15 @@ public sealed class RepositorioSuscripciones : IRepositorioSuscripciones
                 ? SaldoConsumo.Vacio
                 : new SaldoConsumo(periodo.MinutosContratados, totales.MinutosReservados, totales.MinutosFacturables);
 
+            // Una suscripción sin fila de empresa solo ocurre en pruebas aisladas; se muestra un identificador corto.
+            var empresa = empresas.GetValueOrDefault(empresaId);
+            var idCorto = empresaId.ToString("N")[..8].ToUpperInvariant();
+
             items.Add(new EmpresaComercialDto(
                 empresaId,
-                Codigo: empresaId.ToString("N")[..8].ToUpperInvariant(),
-                Nombre: $"Empresa {empresaId.ToString("N")[..8].ToUpperInvariant()}",
-                Estado: "Activa",
+                Codigo: empresa?.Codigo ?? idCorto,
+                Nombre: empresa?.Nombre ?? $"Empresa {idCorto}",
+                Estado: (empresa?.Estado ?? EstadoEmpresa.Activa).ToString(),
                 Suscripcion: suscripcion?.ASuscripcionDto(periodo),
                 Consumo: saldo.AConsumoDto(empresaId, mesActual)));
         }

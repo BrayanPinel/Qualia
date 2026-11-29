@@ -44,7 +44,7 @@ public sealed class MigracionesIntegracionTests(PostgresFixture postgres)
             Assert.Equal(TablasDiagrama, tablas.Where(t => !t.StartsWith("__", StringComparison.Ordinal)).Order());
             Assert.Contains("__ef_migrations_history", tablas);
             Assert.Empty(await db.Database.GetPendingMigrationsAsync());
-            Assert.Single(await db.Database.GetAppliedMigrationsAsync());
+            Assert.Equal(db.Database.GetMigrations(), await db.Database.GetAppliedMigrationsAsync());
         }
         finally
         {

@@ -18,7 +18,7 @@ export function DesempenoView() {
       />
       <PanelFiltroDesempeno>
         {(filtro, campana) => (
-          <ScorecardsEquipo key={`${filtro.campanaId}-${filtro.periodo}`} filtro={filtro} campana={campana} rol={sesion.rol} />
+          <ScorecardsEquipo key={`${filtro.campanaId}-${filtro.periodo}`} filtro={filtro} campana={campana} />
         )}
       </PanelFiltroDesempeno>
     </>

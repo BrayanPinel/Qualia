@@ -12,14 +12,13 @@ export const ETIQUETA_ESTADO_SUSCRIPCION: Record<EstadoSuscripcion, string> = {
 }
 
 /** Códigos de Funcion_plan (CodigosFuncionPlan en el backend). */
-export type CodigoFuncionPlan = 'EVALUACION' | 'SCORECARD_BASICO' | 'TENDENCIA' | 'COMPARACION_CAMPANAS' | 'DISPUTAS'
+export type CodigoFuncionPlan = 'EVALUACION' | 'SCORECARD_BASICO' | 'TENDENCIA' | 'COMPARACION_CAMPANAS'
 
 export const ETIQUETA_FUNCION_PLAN: Record<CodigoFuncionPlan, string> = {
   EVALUACION: 'Evaluación de llamadas',
   SCORECARD_BASICO: 'Scorecard individual',
   TENDENCIA: 'Tendencia mensual',
   COMPARACION_CAMPANAS: 'Comparación por campaña',
-  DISPUTAS: 'Disputas de evaluaciones',
 }
 
 /** PlanDto. limiteSupervisores y limiteRubricas en null significan "sin límite". */

@@ -6,7 +6,7 @@ import { ESTADOS_LLAMADA, ETIQUETA_ESTADO_LLAMADA, type AgenteOpcion, type Selec
 interface PropsFiltros {
   valor: SeleccionFiltros
   campanas: CampanaDto[]
-  /** Solo el AdminEmpresa puede filtrar por agente (es quien puede ver los nombres). */
+  /** Agentes que el rol puede nombrar (AdminEmpresa y Supervisor); vacío para el Agente, que no ve el filtro. */
   agentes: AgenteOpcion[]
   ocultarEstado?: boolean
   onCambiar: (valor: SeleccionFiltros) => void

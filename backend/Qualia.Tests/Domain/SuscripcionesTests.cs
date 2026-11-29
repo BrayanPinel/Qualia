@@ -17,13 +17,14 @@ public sealed class SuscripcionesTests
             null,
             PlanesCatalogo.RetencionDiasMvp);
 
-        plan.AgregarFuncion(CodigosFuncionPlan.Disputas);
+        plan.AgregarFuncion(CodigosFuncionPlan.Tendencia);
 
-        Assert.True(plan.TieneFuncion("DISPUTAS"));
-        Assert.True(plan.TieneFuncion("  disputas  "));
+        Assert.True(plan.TieneFuncion("TENDENCIA"));
+        Assert.True(plan.TieneFuncion("  tendencia  "));
         Assert.False(plan.TieneFuncion("INEXISTENTE"));
         Assert.False(plan.TieneFuncion("   "));
-        Assert.True(CodigosFuncionPlan.EsValido("disputas"));
+        Assert.True(CodigosFuncionPlan.EsValido("tendencia"));
+        Assert.False(CodigosFuncionPlan.EsValido("DISPUTAS"));
         Assert.False(CodigosFuncionPlan.EsValido("otra"));
     }
 

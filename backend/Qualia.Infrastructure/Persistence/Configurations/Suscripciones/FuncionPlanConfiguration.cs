@@ -31,13 +31,11 @@ public sealed class FuncionPlanConfiguration : IEntityTypeConfiguration<FuncionP
             new { PlanId = PlanesCatalogo.ProId, CodigoFuncion = CodigosFuncionPlan.ScorecardBasico },
             new { PlanId = PlanesCatalogo.ProId, CodigoFuncion = CodigosFuncionPlan.Tendencia },
             new { PlanId = PlanesCatalogo.ProId, CodigoFuncion = CodigosFuncionPlan.ComparacionCampanas },
-            new { PlanId = PlanesCatalogo.ProId, CodigoFuncion = CodigosFuncionPlan.Disputas },
 
             // Plan Enterprise
             new { PlanId = PlanesCatalogo.EnterpriseId, CodigoFuncion = CodigosFuncionPlan.Evaluacion },
             new { PlanId = PlanesCatalogo.EnterpriseId, CodigoFuncion = CodigosFuncionPlan.ScorecardBasico },
             new { PlanId = PlanesCatalogo.EnterpriseId, CodigoFuncion = CodigosFuncionPlan.Tendencia },
-            new { PlanId = PlanesCatalogo.EnterpriseId, CodigoFuncion = CodigosFuncionPlan.ComparacionCampanas },
-            new { PlanId = PlanesCatalogo.EnterpriseId, CodigoFuncion = CodigosFuncionPlan.Disputas });
+            new { PlanId = PlanesCatalogo.EnterpriseId, CodigoFuncion = CodigosFuncionPlan.ComparacionCampanas });
     }
 }

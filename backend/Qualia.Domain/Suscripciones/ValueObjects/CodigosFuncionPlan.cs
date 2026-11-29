@@ -17,8 +17,7 @@ public static class CodigosFuncionPlan
     /// Comparación por campaña / promedio de campaña (Pro y Enterprise).
     public const string ComparacionCampanas = "COMPARACION_CAMPANAS";
 
-    /// Disputas de evaluaciones por parte del agente (Pro y Enterprise).
-    public const string Disputas = "DISPUTAS";
+    // Las disputas no son una función de plan: disputar es un derecho del agente en cualquier plan.
 
     public static IReadOnlyList<string> Todos { get; } =
     [
@@ -26,7 +25,6 @@ public static class CodigosFuncionPlan
         ScorecardBasico,
         Tendencia,
         ComparacionCampanas,
-        Disputas,
     ];
 
     public static bool EsValido(string? codigoFuncion) =>

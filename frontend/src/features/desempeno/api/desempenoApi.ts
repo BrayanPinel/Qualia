@@ -34,7 +34,7 @@ export async function obtenerReporteCampana(filtro: FiltroDesempeno): Promise<Re
   return data
 }
 
-/** GET {e}/campanas/{id}/usuarios (solo AdminEmpresa): nombres de los agentes para la tabla del equipo. */
+/** GET {e}/campanas/{id}/usuarios (AdminEmpresa o Supervisor asignado): nombres de los agentes para la tabla del equipo. */
 export async function listarNombresAgentes(campanaId: string): Promise<NombreAgente[]> {
   const { data } = await apiClient.get<PaginaDto<UsuarioDto>>(rutaEmpresa(`/campanas/${campanaId}/usuarios`), {
     params: { pagina: 1, tamanoPagina: 100 },

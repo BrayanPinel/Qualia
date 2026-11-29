@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Qualia.API.Seguridad;
 using Qualia.Application.Common.Errores;
+using Qualia.Application.Common.Models;
 using Qualia.Application.Common.Options;
 using Qualia.Application.Common.Seguridad;
 using Qualia.Application.Features.Autenticacion;
@@ -196,6 +197,25 @@ public sealed class AutenticacionIntegracionTests : IAsyncLifetime
         var incorrecto = await _api.ClienteAnonimo().PostAsJsonAsync("/api/plataforma/auth/login",
             new LoginPlataformaDto { Email = "admin@qualia.demo", Password = "Contrasena-Equivocada" }, QualiaApiFactory.Json);
         Assert.Equal(HttpStatusCode.Unauthorized, incorrecto.StatusCode);
+    }
+
+    /// El panel de plataforma debe mostrar el código, el nombre y el estado reales de cada empresa,
+    /// no un identificador derivado del Guid.
+    [FactConDocker]
+    public async Task Listado_de_plataforma_trae_codigo_nombre_y_estado_reales_de_la_empresa()
+    {
+        var login = await _api.ClienteAnonimo().PostAsJsonAsync("/api/plataforma/auth/login",
+            new LoginPlataformaDto { Email = "admin@qualia.demo", Password = DatosDemo.Contrasena }, QualiaApiFactory.Json);
+        var sesion = await QualiaApiFactory.LeerAsync<SesionPlataformaDto>(login);
+
+        var respuesta = await Con(sesion.AccessToken).GetAsync("/api/plataforma/empresas");
+
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        var pagina = await QualiaApiFactory.LeerAsync<PaginaDto<EmpresaComercialDto>>(respuesta);
+        var norte = Assert.Single(pagina.Items, e => e.EmpresaId == Norte.Empresa);
+        Assert.Equal("demo-norte", norte.Codigo);
+        Assert.Equal("Contact Center Norte (demo)", norte.Nombre);
+        Assert.Equal("Activa", norte.Estado);
     }
 
     [FactConDocker]
