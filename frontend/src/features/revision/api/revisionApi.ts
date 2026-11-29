@@ -1,7 +1,7 @@
 import { apiClient } from '../../../shared/api/apiClient'
 import { rutaEmpresa } from '../../../shared/api/rutaEmpresa'
-import { obtenerEvaluacion, obtenerTranscripcion } from '../../llamadas/api/llamadasApi'
-import type { EvaluacionDto, SegmentoDto } from '../../llamadas/types/llamada.types'
+import { obtenerEvaluacion, obtenerLlamada, obtenerTranscripcion } from '../../llamadas/api/llamadasApi'
+import type { EvaluacionDto, LlamadaDto, SegmentoDto } from '../../llamadas/types/llamada.types'
 import type { AjustarEvaluacionDto } from '../types/revision.types'
 
 // Decisión del Supervisor asignado sobre la propuesta de la IA. Ambas responden con la evaluación vigente.
@@ -9,12 +9,18 @@ import type { AjustarEvaluacionDto } from '../types/revision.types'
 export interface DatosRevision {
   evaluacion: EvaluacionDto
   segmentos: SegmentoDto[]
+  /** Agente, campaña y duración para el encabezado y la línea de tiempo. */
+  llamada: LlamadaDto
 }
 
-/** Evaluación y transcripción de la llamada (endpoints del módulo de llamadas, por llamadaId). */
+/** Evaluación, transcripción y datos de la llamada (endpoints del módulo de llamadas, por llamadaId). */
 export async function cargarDatosRevision(llamadaId: string): Promise<DatosRevision> {
-  const [evaluacion, segmentos] = await Promise.all([obtenerEvaluacion(llamadaId), obtenerTranscripcion(llamadaId)])
-  return { evaluacion, segmentos }
+  const [evaluacion, segmentos, llamada] = await Promise.all([
+    obtenerEvaluacion(llamadaId),
+    obtenerTranscripcion(llamadaId),
+    obtenerLlamada(llamadaId),
+  ])
+  return { evaluacion, segmentos, llamada }
 }
 
 /** POST {e}/evaluaciones/{id}/confirmar. 409 REVISION_DESACTUALIZADA si otra revisión se adelantó. */

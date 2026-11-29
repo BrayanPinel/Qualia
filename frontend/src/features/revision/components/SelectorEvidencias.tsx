@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useImperativeHandle, useState, type Ref } from 'react'
 import { useFieldArray, type ArrayPath, type Control, type FieldArray, type FieldErrors, type Path, type UseFormRegister } from 'react-hook-form'
 import { Badge } from '../../../shared/components/Badge'
 import { Boton } from '../../../shared/components/Boton'
@@ -17,13 +17,19 @@ interface PropsSelectorEvidencias<T extends ConCriterios> {
   register: UseFormRegister<T>
   errors: FieldErrors<T>
   segmentos: SegmentoDto[]
+  /** Permite agregar una evidencia desde fuera, por ejemplo tocando un segmento de la transcripción. */
+  controlAgregar?: Ref<AgregarEvidencia>
+}
+
+export interface AgregarEvidencia {
+  agregar: (segmentoId: string) => void
 }
 
 /**
  * Evidencias de un criterio: se eligen segmentos de la transcripción y se recorta la cita.
  * La cita debe aparecer en el texto del segmento; una cita por segmento. Sin evidencias, la justificación lo explica.
  */
-export function SelectorEvidencias<T extends ConCriterios>({ indice, control, register, errors, segmentos }: PropsSelectorEvidencias<T>) {
+export function SelectorEvidencias<T extends ConCriterios>({ indice, control, register, errors, segmentos, controlAgregar }: PropsSelectorEvidencias<T>) {
   const { fields, append, remove } = useFieldArray({ control, name: `criterios.${indice}.evidencias` as ArrayPath<T> })
   const evidencias = fields as unknown as (CriterioAjusteFormulario['evidencias'][number] & { id: string })[]
   const errorCriterio = (errors as FieldErrors<ConCriterios>).criterios?.[indice]?.evidencias
@@ -35,9 +41,9 @@ export function SelectorEvidencias<T extends ConCriterios>({ indice, control, re
   const [indiceNuevo, setIndiceNuevo] = useState<number | null>(null)
 
   /** La cita arranca con el texto completo del segmento; el supervisor la recorta. */
-  const agregar = () => {
-    const segmento = porId.get(elegido)
-    if (!segmento) return
+  const agregar = (segmentoId: string) => {
+    const segmento = porId.get(segmentoId)
+    if (!segmento || usados.has(segmento.id)) return
     const evidencia = { segmentoId: segmento.id, citaTextual: segmento.textoRedactado.trim().slice(0, LONGITUD_MAXIMA_CITA) }
     // El foco va a la cita nueva para recortarla enseguida (y la lleva a la vista).
     setIndiceNuevo(evidencias.length)
@@ -47,6 +53,8 @@ export function SelectorEvidencias<T extends ConCriterios>({ indice, control, re
     })
     setElegido('')
   }
+
+  useImperativeHandle(controlAgregar, () => ({ agregar }))
 
   return (
     <div className="flex flex-col gap-3">
@@ -93,7 +101,7 @@ export function SelectorEvidencias<T extends ConCriterios>({ indice, control, re
             ))}
           </CampoSelector>
         </div>
-        <Boton variante="secundario" icono={<IconoMas tamano={18} />} disabled={!elegido} onClick={agregar}>
+        <Boton variante="secundario" icono={<IconoMas tamano={18} />} disabled={!elegido} onClick={() => agregar(elegido)}>
           Agregar
         </Boton>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState } from 'react'
-import type { Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVista'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
@@ -13,13 +13,19 @@ export interface ControlAudio {
 interface PropsReproductor {
   llamadaId: string
   control: Ref<ControlAudio>
+  /** Segundo actual mientras suena (para la línea de tiempo de evidencias). */
+  onTiempo?: (segundos: number) => void
+  /** Duración real del audio, cuando el navegador la conoce. */
+  onDuracion?: (segundos: number) => void
+  /** Contenido bajo el reproductor, por ejemplo la línea de tiempo de evidencias. */
+  children?: ReactNode
 }
 
 /**
  * Reproductor con la URL firmada del backend (vence a los 10 min). Al vencer se pide otra:
  * en pausa se renueva al instante; si falla la carga (token vencido) se renueva y se retoma en la misma posición.
  */
-export function ReproductorAudio({ llamadaId, control }: PropsReproductor) {
+export function ReproductorAudio({ llamadaId, control, onTiempo, onDuracion, children }: PropsReproductor) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const pendiente = useRef<{ segundos: number; reproducir: boolean } | null>(null)
   const [version, setVersion] = useState(0)
@@ -59,6 +65,7 @@ export function ReproductorAudio({ llamadaId, control }: PropsReproductor) {
 
   const alCargarMetadatos = () => {
     const audio = audioRef.current
+    if (audio && Number.isFinite(audio.duration)) onDuracion?.(audio.duration)
     const salto = pendiente.current
     if (!audio || !salto) return
     pendiente.current = null
@@ -83,11 +90,13 @@ export function ReproductorAudio({ llamadaId, control }: PropsReproductor) {
           preload="metadata"
           onLoadedMetadata={alCargarMetadatos}
           onError={alFallar}
+          onTimeUpdate={onTiempo && ((evento) => onTiempo(evento.currentTarget.currentTime))}
           className="w-full"
         >
           Tu navegador no puede reproducir este audio.
         </audio>
       )}
+      {children && <div className="mt-4">{children}</div>}
     </Tarjeta>
   )
 }
