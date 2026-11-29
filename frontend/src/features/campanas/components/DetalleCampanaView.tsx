@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Badge } from '../../../shared/components/Badge'
 import { Boton } from '../../../shared/components/Boton'
 import { Dialogo } from '../../../shared/components/Dialogo'
 import { EncabezadoPagina } from '../../../shared/components/EncabezadoPagina'
@@ -8,6 +9,7 @@ import { EstadoError } from '../../../shared/components/EstadosVista'
 import { IconoEditar, IconoFlechaIzq } from '../../../shared/components/Iconos'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
 import { obtenerCampana } from '../api/campanasApi'
+import { nombreIdioma } from '../types/campana.types'
 import { CLASE_ENLACE_ACCION } from '../utils/estilos'
 import { AsignacionesCard } from './AsignacionesCard'
 import { BadgeEstadoCampana, BadgeRubricaActiva } from './BadgesCampana'
@@ -52,6 +54,9 @@ export function DetalleCampanaView() {
       <div className="mb-6 flex flex-wrap gap-2">
         <BadgeEstadoCampana activa={campana.activa} />
         <BadgeRubricaActiva rubricaActivaId={campana.rubricaActivaId} />
+        <Badge tono="neutro" sinIcono>
+          Idioma: {nombreIdioma(campana.idioma)}
+        </Badge>
       </div>
 
       <div className="flex flex-col gap-6">

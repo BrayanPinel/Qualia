@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Qualia.Domain.Entidades;
 using Qualia.Domain.Enums;
+using Qualia.Domain.Servicios;
 
 namespace Qualia.Infrastructure.Persistence.Configurations;
 
@@ -14,6 +15,11 @@ internal sealed class CampanaConfiguracion : IEntityTypeConfiguration<Campana>
         b.ToTable("campana");
         b.HasKey(x => new { x.EmpresaId, x.Id });
         b.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
+        // Sin CHECK en la base: la lista de idiomas puede crecer sin migración; la valida GuardarCampanaValidator.
+        b.Property(x => x.Idioma)
+            .HasMaxLength(IdiomasTranscripcion.LongitudMaxima)
+            .IsRequired()
+            .HasDefaultValue(IdiomasTranscripcion.Predeterminado);
         b.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId).OnDelete(DeleteBehavior.Restrict);
     }
 }

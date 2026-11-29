@@ -60,7 +60,9 @@ public sealed class TranscriptorDeepgram(
         }
 
         var separacion = _opciones.SeparacionEnunciadosSeg.ToString(CultureInfo.InvariantCulture);
-        var url = $"v1/listen?model={_opciones.Modelo}&language={_opciones.Idioma}" +
+        // Idioma de la campaña; el configurado (Deepgram:Idioma) queda como respaldo.
+        var idioma = Uri.EscapeDataString(solicitud.Idioma ?? _opciones.Idioma);
+        var url = $"v1/listen?model={_opciones.Modelo}&language={idioma}" +
                   $"&diarize=true&utterances=true&punctuate=true&smart_format=true&utt_split={separacion}";
 
         string cuerpo;

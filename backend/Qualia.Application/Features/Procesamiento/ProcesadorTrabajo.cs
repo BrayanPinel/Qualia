@@ -80,8 +80,14 @@ public sealed class ProcesadorTrabajo(
             llamada.CambiarEstado(EstadoLlamada.Transcribiendo);
             await db.SaveChangesAsync(ct);
 
+            // El idioma sale de la campaña a la que pertenece la rúbrica fijada en la llamada.
+            var idioma = await db.Rubricas
+                .Where(r => r.Id == llamada.RubricaId)
+                .Select(r => db.Campanas.Where(c => c.Id == r.CampanaId).Select(c => c.Idioma).FirstOrDefault())
+                .FirstOrDefaultAsync(ct);
+
             var transcripcion = await transcriptor.TranscribirAsync(
-                new SolicitudTranscripcion(llamada.EmpresaId, llamada.Id, llamada.ArchivoRuta, llamada.DuracionSeg), ct);
+                new SolicitudTranscripcion(llamada.EmpresaId, llamada.Id, llamada.ArchivoRuta, llamada.DuracionSeg, idioma), ct);
 
             uso = uso.Sumar(new UsoTecnicoIA(transcripcion.TokensConsumidos, 0, 0, transcripcion.CostoEstimado));
             reportarUso(uso);

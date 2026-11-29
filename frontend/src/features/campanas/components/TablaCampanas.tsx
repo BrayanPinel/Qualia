@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Boton } from '../../../shared/components/Boton'
 import { IconoEditar, IconoFlechaDer } from '../../../shared/components/Iconos'
 import { Tabla, type ColumnaTabla } from '../../../shared/components/Tabla'
-import type { CampanaDto } from '../types/campana.types'
+import { nombreIdioma, type CampanaDto } from '../types/campana.types'
 import { CLASE_ENLACE_ACCION } from '../utils/estilos'
 import { BadgeEstadoCampana, BadgeRubricaActiva } from './BadgesCampana'
 
@@ -23,6 +23,7 @@ export function TablaCampanas({ campanas, onEditar }: PropsTablaCampanas) {
       ),
     },
     { clave: 'estado', encabezado: 'Estado', celda: (c) => <BadgeEstadoCampana activa={c.activa} /> },
+    { clave: 'idioma', encabezado: 'Idioma', celda: (c) => <span className="text-texto-secundario">{nombreIdioma(c.idioma)}</span>, ocultarEnMovil: true },
     { clave: 'rubrica', encabezado: 'Rúbrica', celda: (c) => <BadgeRubricaActiva rubricaActivaId={c.rubricaActivaId} />, ocultarEnMovil: true },
     {
       clave: 'acciones',

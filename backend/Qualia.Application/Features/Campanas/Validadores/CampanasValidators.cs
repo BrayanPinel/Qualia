@@ -1,6 +1,7 @@
 using FluentValidation;
 using Qualia.Application.Features.Campanas.Dtos;
 using Qualia.Domain.Entidades;
+using Qualia.Domain.Servicios;
 
 namespace Qualia.Application.Features.Campanas.Validadores;
 
@@ -18,6 +19,11 @@ public sealed class GuardarCampanaValidator : AbstractValidator<GuardarCampanaDt
 
         RuleFor(x => x.Activa)
             .NotNull().WithMessage("Indique si la campaña está activa.");
+
+        RuleFor(x => x.Idioma)
+            .Must(IdiomasTranscripcion.EsValido)
+            .When(x => x.Idioma is not null)
+            .WithMessage($"El idioma debe ser uno de: {string.Join(", ", IdiomasTranscripcion.Todos)}.");
     }
 }
 

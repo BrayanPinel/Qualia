@@ -128,6 +128,14 @@ namespace Qualia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("activo");
 
+                    b.Property<string>("Idioma")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("es")
+                        .HasColumnName("idioma");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)

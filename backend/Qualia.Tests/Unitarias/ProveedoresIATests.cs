@@ -91,6 +91,23 @@ public sealed class ProveedoresIATests : IDisposable
         Assert.Equal(permanente, error is ErrorProcesamientoPermanente);
     }
 
+    [Theory]
+    [InlineData("en", "language=en&")]
+    [InlineData("pt-BR", "language=pt-BR&")]
+    [InlineData(null, "language=es&")]
+    public async Task Deepgram_recibe_el_idioma_de_la_campana_o_el_configurado(string? idioma, string esperado)
+    {
+        var manejador = new ManejadorFalso()
+            .Responder("api.deepgram.com", HttpStatusCode.OK, RespuestaDeepgram)
+            .Responder("api.groq.com", HttpStatusCode.OK, RespuestaGroqActores);
+        var transcriptor = CrearTranscriptor(manejador);
+
+        await transcriptor.TranscribirAsync(new SolicitudTranscripcion(Empresa, Llamada, "x.wav", 20.5m, idioma), CancellationToken.None);
+
+        var rutaDeepgram = Assert.Single(manejador.Rutas, r => r.StartsWith("/v1/listen", StringComparison.Ordinal));
+        Assert.Contains(esperado, rutaDeepgram);
+    }
+
     [Fact]
     public async Task Sin_grabacion_real_no_se_envia_audio_sintetico_a_Deepgram()
     {
@@ -223,6 +240,9 @@ public sealed class ProveedoresIATests : IDisposable
 
         public List<(string Host, string Cuerpo)> Cuerpos { get; } = [];
 
+        /// Ruta y query de cada solicitud (por ejemplo, el idioma enviado a Deepgram).
+        public List<string> Rutas { get; } = [];
+
         public ManejadorFalso Responder(string host, HttpStatusCode estado, string cuerpo)
         {
             if (!_respuestas.TryGetValue(host, out var cola))
@@ -239,6 +259,7 @@ public sealed class ProveedoresIATests : IDisposable
             var host = solicitud.RequestUri!.Host;
             var cuerpo = solicitud.Content is StringContent ? await solicitud.Content.ReadAsStringAsync(ct) : "(binario)";
             Cuerpos.Add((host, cuerpo));
+            Rutas.Add(solicitud.RequestUri.PathAndQuery);
             var cola = _respuestas[host];
             var (estado, respuesta) = cola.Count > 1 ? cola.Dequeue() : cola.Peek();
             var mensaje = new HttpResponseMessage(estado) { Content = new StringContent(respuesta, Encoding.UTF8, "application/json") };

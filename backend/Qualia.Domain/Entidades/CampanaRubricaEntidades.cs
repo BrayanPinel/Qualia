@@ -1,5 +1,6 @@
 using Qualia.Domain.Common;
 using Qualia.Domain.Enums;
+using Qualia.Domain.Servicios;
 
 namespace Qualia.Domain.Entidades;
 
@@ -12,6 +13,9 @@ public class Campana : IEntidadEmpresa
     public Guid Id { get; set; } = Guid.CreateVersion7();
     public string Nombre { get; set; } = string.Empty;
     public bool Activo { get; set; } = true;
+
+    /// Idioma de las grabaciones; se envía a Deepgram al transcribir (IdiomasTranscripcion).
+    public string Idioma { get; set; } = IdiomasTranscripcion.Predeterminado;
 }
 
 /// Tabla puente usuario_campana. PK (empresa_id, usuario_id, campana_id).
