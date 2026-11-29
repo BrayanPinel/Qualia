@@ -5,7 +5,8 @@ const dinero = new Intl.NumberFormat('es', { minimumFractionDigits: 2, maximumFr
 const fecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export const formatearNumero = (valor: number) => numero.format(valor)
-export const formatearPrecio = (valor: number) => dinero.format(valor)
+/** Los precios de los planes están en dólares estadounidenses: 49 → "$49,00 USD". */
+export const formatearPrecio = (valor: number) => `$${dinero.format(valor)} USD`
 export const formatearFecha = (iso: string) => fecha.format(new Date(iso))
 
 /** Fecha ISO a "YYYY-MM-DD" (UTC) para un input type="date". */

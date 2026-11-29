@@ -23,7 +23,7 @@ import { cargarDatosRevision } from '../api/revisionApi'
 import { AjusteEvaluacionForm } from './AjusteEvaluacionForm'
 import { ConfirmarEvaluacionBoton } from './ConfirmarEvaluacionBoton'
 import { ConflictoRevision } from './ConflictoRevision'
-import { ListaCriteriosRevision } from './ListaCriteriosRevision'
+import { ListaCriteriosEvaluacion } from '../../llamadas/components/ListaCriteriosEvaluacion'
 
 /** Se abre primero el criterio que no cumple: es el que más conviene revisar. */
 const criterioParaEmpezar = (evaluacion: EvaluacionDto) =>
@@ -166,7 +166,7 @@ export function RevisionEvaluacionView() {
           />
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-            <ListaCriteriosRevision
+            <ListaCriteriosEvaluacion
               criterios={evaluacion.criterios}
               seleccionado={seleccionado}
               onSeleccionar={seleccionar}

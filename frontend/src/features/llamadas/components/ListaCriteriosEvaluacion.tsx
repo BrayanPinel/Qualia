@@ -1,8 +1,8 @@
 import { Badge } from '../../../shared/components/Badge'
 import { BadgeCumplimiento } from '../../../shared/components/estadosBadge'
 import { formatearNumero } from '../../../shared/utils/formato'
-import type { EvidenciaDto, ResultadoCriterioDto } from '../../llamadas/types/llamada.types'
-import { formatearSegundos } from '../../llamadas/utils/tiempo'
+import type { EvidenciaDto, ResultadoCriterioDto } from '../types/llamada.types'
+import { formatearSegundos } from '../utils/tiempo'
 
 interface PropsListaCriterios {
   criterios: ResultadoCriterioDto[]
@@ -29,7 +29,7 @@ function BarraUmbral({ puntaje, umbral, cumple }: { puntaje: number; umbral: num
  * Criterios de la propuesta, uno abierto a la vez: al abrirlo se ven su justificación y sus evidencias,
  * y la transcripción resalta lo que cita.
  */
-export function ListaCriteriosRevision({ criterios, seleccionado, onSeleccionar, onEvidencia }: PropsListaCriterios) {
+export function ListaCriteriosEvaluacion({ criterios, seleccionado, onSeleccionar, onEvidencia }: PropsListaCriterios) {
   return (
     <ul className="overflow-hidden rounded-lg border border-borde bg-superficie">
       {criterios.map((c) => {
