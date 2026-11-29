@@ -17,7 +17,7 @@ namespace Qualia.Tests.Integracion;
 
 /// Disputas contra PostgreSQL real con el recorrido completo: el worker evalúa con IA, la supervisora confirma,
 /// el agente disputa y la supervisora mantiene o modifica las notas (contrato de revisión humana).
-/// Norte tiene plan Pro (con disputas); Sur, Básico (sin disputas).
+/// Norte tiene plan Pro y Sur, Básico: disputar es un derecho del agente y funciona en ambos.
 [Collection(ColeccionPostgres.Nombre)]
 public sealed class DisputasIntegracionTests : IAsyncLifetime
 {
@@ -107,14 +107,15 @@ public sealed class DisputasIntegracionTests : IAsyncLifetime
     }
 
     [FactConDocker]
-    public async Task Un_plan_sin_disputas_las_rechaza()
+    public async Task El_plan_basico_tambien_permite_disputar()
     {
         var evaluacion = await EvaluacionOficialAsync(Sur.Llamadas[0], Sur.Supervisor);
 
         var respuesta = await DisputarAsync(Sur.Agente, evaluacion.Id);
 
-        Assert.Equal(HttpStatusCode.Forbidden, respuesta.StatusCode);
-        Assert.Equal(GestionDisputas.CodigoFuncionNoIncluida, await CodigoAsync(respuesta));
+        Assert.Equal(HttpStatusCode.Created, respuesta.StatusCode);
+        var disputa = await QualiaApiFactory.LeerAsync<DisputaDto>(respuesta);
+        Assert.Equal(EstadoDisputa.Abierta, disputa.Estado);
     }
 
     [FactConDocker]

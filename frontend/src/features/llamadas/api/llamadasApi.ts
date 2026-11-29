@@ -11,7 +11,6 @@ import type {
   LlamadaDto,
   SegmentoDto,
 } from '../types/llamada.types'
-import { idCorto } from '../utils/tiempo'
 
 /** GET {e}/llamadas: el backend filtra por rol (Agente: las suyas; Supervisor: sus campañas). */
 export async function listarLlamadas(filtro: FiltroLlamadas): Promise<PaginaDto<LlamadaDto>> {
@@ -61,7 +60,7 @@ export async function cargarLlamada(datos: CargarLlamadaFormulario): Promise<Lla
   return data
 }
 
-function agentesActivos(usuarios: UsuarioDto[]): AgenteOpcion[] {
+function soloAgentes(usuarios: UsuarioDto[]): AgenteOpcion[] {
   return usuarios.filter((u) => u.rol === 'Agente').map((u) => ({ id: u.id, nombre: u.nombre }))
 }
 
@@ -70,24 +69,28 @@ export async function listarAgentesEmpresa(): Promise<AgenteOpcion[]> {
   const { data } = await apiClient.get<PaginaDto<UsuarioDto>>(rutaEmpresa('/usuarios'), {
     params: { pagina: 1, tamanoPagina: 100 },
   })
-  return agentesActivos(data.items)
+  return soloAgentes(data.items)
 }
 
-/**
- * GET {e}/campanas/{id}/scorecards: el Supervisor no puede listar usuarios, pero sí los agentes de sus campañas
- * a través de sus scorecards. Esa respuesta no trae el nombre, por eso se muestra el identificador.
- */
-export async function listarAgentesDeCampanaSupervisor(campanaId: string): Promise<AgenteOpcion[]> {
-  const { data } = await apiClient.get<PaginaDto<{ agenteId: string }>>(rutaEmpresa(`/campanas/${campanaId}/scorecards`), {
-    params: { pagina: 1, tamanoPagina: 100 },
-  })
-  return data.items.map((s) => ({ id: s.agenteId, nombre: `Agente ${idCorto(s.agenteId)}` }))
-}
-
-/** GET {e}/campanas/{id}/usuarios (solo AdminEmpresa): agentes asignados a la campaña. */
-export async function listarAgentesDeCampana(campanaId: string): Promise<AgenteOpcion[]> {
+/** GET {e}/campanas/{id}/usuarios (AdminEmpresa o Supervisor asignado): personas asignadas a la campaña. */
+async function listarAsignados(campanaId: string): Promise<UsuarioDto[]> {
   const { data } = await apiClient.get<PaginaDto<UsuarioDto>>(rutaEmpresa(`/campanas/${campanaId}/usuarios`), {
     params: { pagina: 1, tamanoPagina: 100 },
   })
-  return agentesActivos(data.items.filter((u) => u.activo))
+  return data.items
+}
+
+/** Agentes activos de la campaña, para elegir a quién se le carga una llamada. */
+export async function listarAgentesDeCampana(campanaId: string): Promise<AgenteOpcion[]> {
+  return soloAgentes((await listarAsignados(campanaId)).filter((u) => u.activo))
+}
+
+/**
+ * Agentes de las campañas del Supervisor (incluidos los inactivos, que pueden tener llamadas antiguas):
+ * con ellos la tabla y el detalle muestran nombres. Un agente en varias campañas aparece una vez.
+ */
+export async function listarAgentesDeCampanas(campanaIds: string[]): Promise<AgenteOpcion[]> {
+  const porCampana = await Promise.all(campanaIds.map(listarAsignados))
+  const unicos = new Map(soloAgentes(porCampana.flat()).map((a) => [a.id, a]))
+  return [...unicos.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 }

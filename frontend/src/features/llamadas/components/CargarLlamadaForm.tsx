@@ -6,8 +6,7 @@ import { Boton } from '../../../shared/components/Boton'
 import { AlertaFormulario, CampoSelector, CampoTexto } from '../../../shared/components/Formulario'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
 import type { CampanaDto } from '../../../shared/types/campanas.types'
-import type { Rol } from '../../../shared/types/comunes.types'
-import { cargarLlamada, listarAgentesDeCampana, listarAgentesDeCampanaSupervisor } from '../api/llamadasApi'
+import { cargarLlamada, listarAgentesDeCampana } from '../api/llamadasApi'
 import {
   cargarLlamadaSchema,
   EXTENSIONES_AUDIO,
@@ -19,7 +18,6 @@ import {
 const CAMPOS = ['campanaId', 'agenteId', 'audio'] as const
 
 interface PropsCargarLlamada {
-  rol: Rol
   campanas: CampanaDto[]
   onCargada: () => void
   onCancelar: () => void
@@ -28,7 +26,7 @@ interface PropsCargarLlamada {
 }
 
 /** Carga manual de una grabación (herramienta de Development). La llamada queda Disponible. */
-export function CargarLlamadaForm({ rol, campanas, onCargada, onCancelar, onDeshabilitada }: PropsCargarLlamada) {
+export function CargarLlamadaForm({ campanas, onCargada, onCancelar, onDeshabilitada }: PropsCargarLlamada) {
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const {
     register,
@@ -46,7 +44,7 @@ export function CargarLlamadaForm({ rol, campanas, onCargada, onCancelar, onDesh
   const campanaId = useWatch({ control, name: 'campanaId' })
   const agentes = useConsulta(`cargar-agentes-${campanaId}`, () => {
     if (!campanaId) return Promise.resolve([])
-    return rol === 'AdminEmpresa' ? listarAgentesDeCampana(campanaId) : listarAgentesDeCampanaSupervisor(campanaId)
+    return listarAgentesDeCampana(campanaId)
   })
 
   const enviar = async (datos: CargarLlamadaFormulario) => {

@@ -128,7 +128,6 @@ export function LlamadasView({ bandejaRevision = false }: PropsLlamadasView) {
         onCerrar={() => setCargando(false)}
       >
         <CargarLlamadaForm
-          rol={rol}
           campanas={catalogos.campanas.filter((c) => c.activa && c.rubricaActivaId)}
           onCargada={alCargar}
           onCancelar={() => setCargando(false)}

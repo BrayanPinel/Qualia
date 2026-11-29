@@ -47,7 +47,7 @@ public sealed class CampanasController(GestionCampanas campanas, GestionRubricas
         return NoContent();
     }
 
-    /// Usuarios asignados a la campaña (AdminEmpresa).
+    /// Usuarios asignados a la campaña (AdminEmpresa o Supervisor asignado).
     [HttpGet("{id:guid}/usuarios")]
     [EndpointSummary("Usuarios asignados a la campaña")]
     [ProducesResponseType<PaginaDto<UsuarioDto>>(StatusCodes.Status200OK)]

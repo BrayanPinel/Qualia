@@ -8,12 +8,11 @@ using Qualia.Application.Features.Disputas.Dtos;
 using Qualia.Application.Features.Revision.Dtos;
 using Qualia.Domain.Entidades;
 using Qualia.Domain.Enums;
-using Qualia.Domain.Suscripciones;
 
 namespace Qualia.Application.Features.Disputas;
 
-/// Disputas (HU-05): el agente disputa una evaluación oficial propia si su plan lo permite; el supervisor
-/// asignado a la campaña la resuelve. "Modificar" y "Mantener" delegan en IRevisionEvaluacion
+/// Disputas (HU-05): el agente disputa una evaluación oficial propia; el supervisor asignado a la campaña
+/// la resuelve. Disputar es un derecho del agente, por eso no depende del plan contratado. "Modificar" y "Mantener" delegan en IRevisionEvaluacion
 /// (revisión humana), que conserva el resultado de IA, audita y controla la concurrencia con revisionEsperada.
 public sealed class GestionDisputas(
     IQualiaDbContext db,
@@ -21,7 +20,6 @@ public sealed class GestionDisputas(
     IValidator<CrearDisputaDto> validadorCrear,
     IValidator<ResolverDisputaDto> validadorResolver,
     IValidator<FiltroDisputasDto> validadorFiltro,
-    IConsultaPlanService plan,
     IRevisionEvaluacion revision,
     IRegistroAuditoria auditoria,
     TimeProvider reloj)
@@ -29,7 +27,6 @@ public sealed class GestionDisputas(
     public const string CodigoEvaluacionNoEncontrada = "EVALUACION_NO_ENCONTRADA";
     public const string CodigoEvaluacionFueraDeAlcance = "EVALUACION_FUERA_DE_ALCANCE";
     public const string CodigoEvaluacionNoOficial = "EVALUACION_NO_OFICIAL";
-    public const string CodigoFuncionNoIncluida = "FUNCION_NO_INCLUIDA";
     public const string CodigoDisputaAbierta = "DISPUTA_ABIERTA_EXISTENTE";
     public const string CodigoDisputaNoEncontrada = "DISPUTA_NO_ENCONTRADA";
     public const string CodigoDisputaResuelta = "DISPUTA_YA_RESUELTA";
@@ -53,11 +50,6 @@ public sealed class GestionDisputas(
         {
             throw ExcepcionNegocio.Conflicto(CodigoEvaluacionNoOficial,
                 "La evaluación está pendiente de revisión del supervisor; todavía no se puede disputar.");
-        }
-
-        if (!await plan.TieneFuncionAsync(agente.EmpresaId, CodigosFuncionPlan.Disputas, ct))
-        {
-            throw ExcepcionNegocio.Prohibido(CodigoFuncionNoIncluida, "El plan contratado no incluye disputas.");
         }
 
         if (await db.Disputas.AnyAsync(d => d.EvaluacionId == evaluacionId && d.Estado == EstadoDisputa.Abierta, ct))

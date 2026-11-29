@@ -263,4 +263,25 @@ public sealed class CampanasRubricasIntegracionTests : IAsyncLifetime
         // El supervisor puede consultar pero no publicar.
         Assert.Equal(HttpStatusCode.Forbidden, (await _api.ClienteComo(Norte.Supervisora).PostAsync($"/api/rubricas/{Norte.RubricaBorrador}/publicar", null)).StatusCode);
     }
+
+    /// El supervisor asignado lee el equipo de su campaña (para ver nombres en llamadas y desempeño),
+    /// pero no puede cambiar asignaciones; el no asignado, el agente y el auditor no la leen.
+    [FactConDocker]
+    public async Task Personas_de_una_campana_para_AdminEmpresa_o_Supervisor_asignado()
+    {
+        var ruta = $"/api/campanas/{Norte.Campana}/usuarios";
+
+        var deSupervisora = await _api.ClienteComo(Norte.Supervisora).GetAsync(ruta);
+        Assert.Equal(HttpStatusCode.OK, deSupervisora.StatusCode);
+        var equipo = await QualiaApiFactory.LeerAsync<PaginaDto<UsuarioDto>>(deSupervisora);
+        Assert.Contains(equipo.Items, u => u.Id == Norte.AgenteAndres);
+
+        var noAsignado = await _api.ClienteComo(Norte.SupervisorSinCampana).GetAsync(ruta);
+        Assert.Equal(HttpStatusCode.Forbidden, noAsignado.StatusCode);
+        Assert.Equal("CAMPANA_NO_ASIGNADA", await CodigoAsync(noAsignado));
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await _api.ClienteComo(Norte.Auditor).GetAsync(ruta)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _api.ClienteComo(Sur.Supervisor).GetAsync(ruta)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _api.ClienteComo(Norte.Supervisora).DeleteAsync($"{ruta}/{Norte.AgenteAndres}")).StatusCode);
+    }
 }

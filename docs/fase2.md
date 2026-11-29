@@ -96,7 +96,7 @@ Cada política se valida en el caso de uso: rol, empresa, asignación a campaña
 | Suscripción operativa para evaluar | `SUSCRIPCION_NO_ACTIVA` (403) al reservar minutos |
 | Cuota mensual de minutos | Reserva atómica bajo bloqueo del periodo; `CUOTA_AGOTADA` (409) |
 | Límite de supervisores y rúbricas activas | `LIMITE_PLAN_SUPERVISORES` y `LIMITE_PLAN_RUBRICAS` |
-| Funciones por plan | `IConsultaPlanService.TieneFuncionAsync` con los códigos `SCORECARD_BASICO`, `TENDENCIA`, `COMPARACION_CAMPANAS` y `DISPUTAS` |
+| Funciones por plan | `IConsultaPlanService.TieneFuncionAsync` con los códigos `SCORECARD_BASICO`, `TENDENCIA` y `COMPARACION_CAMPANAS` (las disputas no dependen del plan) |
 | Cambio de plan | Prohibido en un mes con consumo; `CAMBIO_PLAN_PERIODO_EN_USO` (409) |
 
 ### 2.5 Ajustes de reglas respecto a la fase 1
@@ -162,7 +162,7 @@ Los módulos se comunican mediante interfaces de `Application/Common/Interfaces`
 | Contrato | Expone → usa | Propósito |
 |---|---|---|
 | `IConsumoEvaluacion` | Suscripciones → Procesamiento | Reservar, registrar uso técnico, facturar y liberar minutos |
-| `IConsultaPlanService` | Suscripciones → Campañas, Usuarios, Disputas, Desempeño | Funciones y límites del plan vigente |
+| `IConsultaPlanService` | Suscripciones → Campañas, Usuarios, Desempeño | Funciones y límites del plan vigente |
 | `ICrearSuscripcionInicial` | Suscripciones → Empresas | Suscripción de prueba al registrar la empresa |
 | `IConsultaRevisionVigente` | Revisión → Llamadas, Desempeño | Puntaje humano vigente por criterio |
 | `IRevisionEvaluacion` | Revisión → Disputas | Resolver disputas con o sin cambio de notas |
@@ -340,7 +340,7 @@ En Development, con `Autenticacion:ModoDemo=true`, la API acepta además la cabe
 | GET /api/empresas/{empresaId}/campanas | AdminEmpresa; Supervisor; Agente; Auditor | HU-02 |
 | POST /api/empresas/{empresaId}/campanas | AdminEmpresa | HU-02 |
 | PUT /api/empresas/{empresaId}/campanas/{id} | AdminEmpresa | HU-02 |
-| GET /api/empresas/{empresaId}/campanas/{id}/usuarios | AdminEmpresa | HU-12 |
+| GET /api/empresas/{empresaId}/campanas/{id}/usuarios | AdminEmpresa o Supervisor asignado | HU-12 |
 | PUT /api/empresas/{empresaId}/campanas/{id}/usuarios/{usuarioId} | AdminEmpresa | HU-12 |
 | DELETE /api/empresas/{empresaId}/campanas/{id}/usuarios/{usuarioId} | AdminEmpresa | HU-12 |
 | GET /api/empresas/{empresaId}/campanas/{id}/rubricas | AdminEmpresa; Supervisor asignado | HU-02 |
@@ -355,7 +355,7 @@ En Development, con `Autenticacion:ModoDemo=true`, la API acepta además la cabe
 | GET /api/empresas/{empresaId}/llamadas/{id}/evaluacion | Mismos permisos de lectura | HU-03 |
 | POST /api/empresas/{empresaId}/evaluaciones/{id}/confirmar | Supervisor asignado | HU-04 |
 | PUT /api/empresas/{empresaId}/evaluaciones/{id}/ajuste | Supervisor asignado | HU-04 |
-| POST /api/empresas/{empresaId}/evaluaciones/{id}/disputas | Agente propietario; plan habilitado | HU-05 |
+| POST /api/empresas/{empresaId}/evaluaciones/{id}/disputas | Agente propietario (cualquier plan) | HU-05 |
 | GET /api/empresas/{empresaId}/disputas | AdminEmpresa; Supervisor asignado; Agente propietario | HU-05 |
 | GET /api/empresas/{empresaId}/disputas/{id} | AdminEmpresa; Supervisor asignado; Agente propietario | HU-05 |
 | PUT /api/empresas/{empresaId}/disputas/{id}/resolucion | Supervisor asignado | HU-05 |

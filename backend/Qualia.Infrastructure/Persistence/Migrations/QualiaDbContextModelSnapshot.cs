@@ -1012,11 +1012,6 @@ namespace Qualia.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            PlanId = new Guid("10000000-0000-4000-8000-000000000002"),
-                            CodigoFuncion = "DISPUTAS"
-                        },
-                        new
-                        {
                             PlanId = new Guid("10000000-0000-4000-8000-000000000003"),
                             CodigoFuncion = "EVALUACION"
                         },
@@ -1034,11 +1029,6 @@ namespace Qualia.Infrastructure.Persistence.Migrations
                         {
                             PlanId = new Guid("10000000-0000-4000-8000-000000000003"),
                             CodigoFuncion = "COMPARACION_CAMPANAS"
-                        },
-                        new
-                        {
-                            PlanId = new Guid("10000000-0000-4000-8000-000000000003"),
-                            CodigoFuncion = "DISPUTAS"
                         });
                 });
 

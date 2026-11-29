@@ -97,12 +97,19 @@ public sealed class GestionCampanas(
         await db.SaveChangesAsync(ct);
     }
 
-    /// Usuarios asignados a la campaña (solo AdminEmpresa).
+    /// Usuarios asignados a la campaña. AdminEmpresa o Supervisor asignado (solo lectura): el supervisor
+    /// necesita los nombres de su equipo para las listas de llamadas y el desempeño.
     public async Task<PaginaDto<UsuarioDto>> ListarUsuariosAsync(Guid campanaId, PaginacionDto paginacion, CancellationToken ct)
     {
-        RequerirAdmin();
+        var usuario = usuarioActual.RequerirRol(RolEmpresa.AdminEmpresa, RolEmpresa.Supervisor);
         await validadorPaginacion.ValidarOLanzarAsync(paginacion, ct);
         await AsegurarCampanaExisteAsync(campanaId, ct);
+
+        if (usuario.Rol == RolEmpresa.Supervisor
+            && !await db.UsuariosCampana.AnyAsync(uc => uc.UsuarioId == usuario.UsuarioId && uc.CampanaId == campanaId, ct))
+        {
+            throw ExcepcionNegocio.Prohibido("CAMPANA_NO_ASIGNADA", "No está asignado a esta campaña.");
+        }
 
         var consulta = db.Usuarios.AsNoTracking()
             .Where(u => db.UsuariosCampana.Any(uc => uc.CampanaId == campanaId && uc.UsuarioId == u.Id));

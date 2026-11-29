@@ -26,7 +26,7 @@ La plataforma parte de grabaciones ficticias precargadas, las transcribe, enmasc
 
 El valor central es combinar automatización con control humano. **La IA califica automáticamente cada llamada precargada; si no detecta fallas en su propia evaluación, el resultado es la calificación oficial.** Cuando la IA marca una falla (evidencia inválida, una falta sin el fragmento que la pruebe o una nota cerca del umbral), la evaluación queda pendiente hasta que el supervisor la confirme o la ajuste, y sus cambios quedan registrados. El agente puede consultar sus evaluaciones y presentar una disputa. El sistema ofrece evidencia para apoyar la mejora del desempeño; no toma decisiones disciplinarias automáticas.
 
-Las evaluaciones validadas alimentan un scorecard individual con puntaje, resultados por criterio y seguimiento del agente. Las funciones de tendencia, comparación por campaña y disputas se habilitan según el plan. Solo se muestran promedios oficiales cuando existe una cantidad mínima de llamadas con evaluación oficial, y las evaluaciones con disputas abiertas se excluyen temporalmente del cálculo.
+Las evaluaciones validadas alimentan un scorecard individual con puntaje, resultados por criterio y seguimiento del agente. Las funciones de tendencia y comparación por campaña se habilitan según el plan; disputar una evaluación es un derecho del agente y está disponible en todos los planes. Solo se muestran promedios oficiales cuando existe una cantidad mínima de llamadas con evaluación oficial, y las evaluaciones con disputas abiertas se excluyen temporalmente del cálculo.
 
 El modelo comercial consiste en una suscripción mensual por empresa con minutos de audio incluidos y límites de uso. Los planes propuestos son Básico, Pro y Enterprise. El consumo por minuto permite relacionar el servicio ofrecido con el volumen de conversaciones procesadas. Para el proyecto académico, el cobro se simula y se utilizan audios ficticios. El modo de IA simulado permite demostrar el flujo completo sin depender de créditos de proveedores.
 
@@ -71,7 +71,7 @@ Se sigue la estructura introductoria del proyecto trabajado en clases: visión g
 6. Procesamiento asíncrono: transcripción, enmascarado, evaluación y validación de evidencia.
 7. Consulta de transcripción y reproducción del fragmento asociado a un criterio.
 8. Confirmación o ajuste humano, con registro de los cambios.
-9. Disputas y scorecards, respetando las funciones del plan.
+9. Disputas (en cualquier plan) y scorecards, respetando las funciones del plan.
 10. Consulta de suscripción y consumo; bloqueo de nuevas evaluaciones cuando corresponda.
 11. Administración comercial por PlatformAdmin, sin acceso al contenido de llamadas.
 12. Modo simulado de IA y planificación de verificaciones de aislamiento.
@@ -99,7 +99,7 @@ Para el MVP se adopta la restricción más específica del documento base para A
 | Plan propuesto | Minutos mensuales | Supervisores | Rúbricas activas | Funciones |
 |---|---:|---:|---:|---|
 | Básico | 1,000 | 2 | 1 | Evaluación y scorecard básico |
-| Pro | 5,000 | 10 | Sin límite | Básico más tendencia, comparación y disputas |
+| Pro | 5,000 | 10 | Sin límite | Básico más tendencia y comparación |
 | Enterprise | 20,000 | Sin límite | Sin límite | Funciones Pro con mayor cuota y sin límite de supervisores |
 
 Los valores son propuestas del documento de Qualia, no tarifas verificadas de servicios externos. La prioridad de procesamiento y la retención diferenciada por plan quedan como mejoras futuras; no son compromisos del MVP. Durante la demostración se conservan los audios ficticios y sus resultados. `Plan.retencion_dias` se configura inicialmente en 365 para todos los planes como parámetro previsto para la futura política de retención; el MVP no implementa purga automática.
@@ -236,7 +236,7 @@ El backend consulta el estado vigente y los límites antes de iniciar una evalua
 **HU-05 — Consulta propia y disputa · P1**  
 *Como* Agente, *quiero* consultar y disputar mis evaluaciones, *para* solicitar una revisión fundamentada.
 
-- Solo puede consultar sus evaluaciones y disputar una oficial si su plan lo permite.
+- Solo puede consultar sus evaluaciones y disputar una oficial, en cualquier plan.
 - Solo puede existir una disputa abierta por evaluación; el motivo es obligatorio.
 - El Supervisor resuelve con justificación; si modifica notas, se auditan. La disputa abierta excluye temporalmente la evaluación del promedio.
 
@@ -409,7 +409,7 @@ Los datos necesarios para las historias vigentes quedan integrados en 6.2; no so
 | GET /api/empresas/{empresaId}/campanas | AdminEmpresa; Supervisor; Agente; Auditor | Paginación; alcance filtrado por rol y empresa | 200 PaginaDto<CampanaDto> |
 | POST /api/empresas/{empresaId}/campanas | AdminEmpresa | GuardarCampanaDto | 201 CampanaDto |
 | PUT /api/empresas/{empresaId}/campanas/{id} | AdminEmpresa | GuardarCampanaDto | 204 |
-| GET /api/empresas/{empresaId}/campanas/{id}/usuarios | AdminEmpresa | Paginación | 200 PaginaDto<UsuarioDto>; solo asignados a esa campaña |
+| GET /api/empresas/{empresaId}/campanas/{id}/usuarios | AdminEmpresa o Supervisor asignado (solo lectura) | Paginación | 200 PaginaDto<UsuarioDto>; solo asignados a esa campaña |
 | PUT /api/empresas/{empresaId}/campanas/{id}/usuarios/{usuarioId} | AdminEmpresa | Sin cuerpo | 204; asignación idempotente |
 | DELETE /api/empresas/{empresaId}/campanas/{id}/usuarios/{usuarioId} | AdminEmpresa | Sin cuerpo | 204; revoca asignación |
 | GET /api/empresas/{empresaId}/campanas/{id}/rubricas | AdminEmpresa; Supervisor asignado | Sin cuerpo | 200 RubricaDto[] |
@@ -431,7 +431,7 @@ En `GET /api/empresas/{empresaId}/campanas`, AdminEmpresa y Auditor reciben las 
 | GET /api/empresas/{empresaId}/llamadas/{id}/evaluacion | Mismos permisos de lectura | Sin cuerpo | 200 EvaluacionDto |
 | POST /api/empresas/{empresaId}/evaluaciones/{id}/confirmar | Supervisor asignado | ConfirmarEvaluacionDto | 200 EvaluacionDto |
 | PUT /api/empresas/{empresaId}/evaluaciones/{id}/ajuste | Supervisor asignado | AjustarEvaluacionDto | 200 EvaluacionDto |
-| POST /api/empresas/{empresaId}/evaluaciones/{id}/disputas | Agente propietario; plan habilitado | CrearDisputaDto | 201 DisputaDto |
+| POST /api/empresas/{empresaId}/evaluaciones/{id}/disputas | Agente propietario (cualquier plan) | CrearDisputaDto | 201 DisputaDto |
 | GET /api/empresas/{empresaId}/disputas | AdminEmpresa; Supervisor asignado; Agente propietario | Paginación y estado opcional | 200 PaginaDto<DisputaDto> |
 | GET /api/empresas/{empresaId}/disputas/{id} | AdminEmpresa; Supervisor asignado; Agente propietario | - | 200 DisputaDto |
 | PUT /api/empresas/{empresaId}/disputas/{id}/resolucion | Supervisor asignado | ResolverDisputaDto | 200 DisputaDto |

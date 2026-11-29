@@ -1,25 +1,4 @@
 import { Link } from 'react-router-dom'
-import { EncabezadoPagina } from './EncabezadoPagina'
-import { EstadoVacio } from './EstadosVista'
-import { Tarjeta } from './Tarjeta'
-
-/**
- * Marcador de una ruta cuyo módulo aún no está integrado. Cuando el integrante responsable
- * entrega su vista, en App.tsx se reemplaza este componente por la vista real.
- */
-export function ModuloPendienteView({ titulo }: { titulo: string }) {
-  return (
-    <>
-      <EncabezadoPagina titulo={titulo} />
-      <Tarjeta>
-        <EstadoVacio
-          titulo="Módulo en desarrollo"
-          descripcion="Esta sección todavía no está disponible en el frontend. Los datos ya existen en el backend."
-        />
-      </Tarjeta>
-    </>
-  )
-}
 
 export function NoEncontradaView() {
   return (
