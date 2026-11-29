@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { EncabezadoPagina } from '../../../shared/components/EncabezadoPagina'
-import { EstadoCarga, EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
+import { TablaEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
 import { CampoSelector } from '../../../shared/components/Formulario'
 import { Paginador } from '../../../shared/components/Paginador'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
@@ -52,7 +53,7 @@ export function BandejaDisputasView() {
           </CampoSelector>
         </div>
         {error && <EstadoError mensaje={error} onReintentar={recargar} />}
-        {!error && !datos && cargando && <EstadoCarga texto="Cargando disputas…" />}
+        {!error && !datos && cargando && <TablaEsqueleto texto="Cargando disputas…" columnas={5} />}
         {!error && datos && datos.total === 0 && (
           <EstadoVacio titulo={estado === 'Abierta' ? 'No hay disputas abiertas' : 'No hay disputas'} descripcion="Cambia el filtro de estado para ver otras." />
         )}

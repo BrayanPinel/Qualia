@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { EncabezadoPagina } from '../../../shared/components/EncabezadoPagina'
-import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVista'
+import { DetalleEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError } from '../../../shared/components/EstadosVista'
 import { BadgeEstadoDisputa } from '../../../shared/components/estadosBadge'
 import { IconoFlechaIzq } from '../../../shared/components/Iconos'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
@@ -33,7 +34,7 @@ export function DetalleDisputaView() {
       </>
     )
   }
-  if (!disputa) return <EstadoCarga texto="Cargando disputa…" />
+  if (!disputa) return <DetalleEsqueleto texto="Cargando disputa…" />
 
   const puedeResolver = sesion?.rol === 'Supervisor' && disputa.estado === 'Abierta'
 

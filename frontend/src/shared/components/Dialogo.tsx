@@ -30,7 +30,7 @@ export function Dialogo({ abierto, titulo, descripcion, onCerrar, children }: Pr
       ref={ref}
       onClose={onCerrar}
       aria-labelledby={idTitulo}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-borde bg-superficie p-0 text-carbon shadow-flotante backdrop:bg-carbon/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-borde bg-superficie p-0 text-carbon shadow-flotante dialogo-animado"
     >
       {abierto && (
         <div className="flex max-h-[85vh] flex-col">

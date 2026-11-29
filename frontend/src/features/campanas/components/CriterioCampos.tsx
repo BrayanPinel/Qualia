@@ -7,6 +7,8 @@ import type { RubricaFormulario } from '../schemas/rubrica.schema'
 interface PropsCriterioCampos {
   indice: number
   totalCriterios: number
+  /** Recién agregado: entra con una animación breve. */
+  animado?: boolean
   register: UseFormRegister<RubricaFormulario>
   errors: FieldErrors<RubricaFormulario>
   puedeQuitar: boolean
@@ -14,14 +16,14 @@ interface PropsCriterioCampos {
 }
 
 /** Un criterio del editor de rúbrica (una fila de useFieldArray). */
-export function CriterioCampos({ indice, totalCriterios, register, errors, puedeQuitar, onQuitar }: PropsCriterioCampos) {
+export function CriterioCampos({ indice, totalCriterios, animado = false, register, errors, puedeQuitar, onQuitar }: PropsCriterioCampos) {
   const error = errors.criterios?.[indice]
   const campo = <K extends keyof RubricaFormulario['criterios'][number]>(nombre: K) => `criterios.${indice}.${nombre}` as const
   // Al cambiar este nombre se revalidan los demás: así aparece o desaparece el aviso de duplicado en todos.
   const otrosNombres = Array.from({ length: totalCriterios }, (_, j) => `criterios.${j}.nombre` as const).filter((_, j) => j !== indice)
 
   return (
-    <fieldset className="flex flex-col gap-4 rounded-lg border border-borde p-4">
+    <fieldset className={`flex flex-col gap-4 rounded-lg border border-borde p-4 ${animado ? 'animate-entrada' : ''}`}>
       <div className="flex items-center justify-between gap-2">
         <legend className="text-sm font-medium">Criterio {indice + 1}</legend>
         <Boton

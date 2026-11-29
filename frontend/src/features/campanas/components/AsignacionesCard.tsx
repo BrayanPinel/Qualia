@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { extraerMensajeErrorBackend } from '../../../shared/api/extraerMensajeErrorBackend'
 import { Boton } from '../../../shared/components/Boton'
 import { Dialogo } from '../../../shared/components/Dialogo'
-import { EstadoCarga, EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
+import { TablaEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
 import { AlertaFormulario } from '../../../shared/components/Formulario'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
@@ -45,7 +46,7 @@ export function AsignacionesCard({ campanaId }: { campanaId: string }) {
       </div>
 
       {error && <EstadoError mensaje={error} onReintentar={recargar} />}
-      {!error && !datos && cargando && <EstadoCarga texto="Cargando asignaciones…" />}
+      {!error && !datos && cargando && <TablaEsqueleto texto="Cargando asignaciones…" filas={3} columnas={5} />}
       {!error && datos && datos.length === 0 && (
         <EstadoVacio titulo="Nadie asignado todavía" descripcion="Asigna agentes y al menos un supervisor para revisar sus llamadas." />
       )}

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Boton } from '../../../shared/components/Boton'
 import { Dialogo } from '../../../shared/components/Dialogo'
 import { EncabezadoPagina } from '../../../shared/components/EncabezadoPagina'
-import { EstadoCarga, EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
+import { TablaEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
 import { IconoMas } from '../../../shared/components/Iconos'
 import { Paginador } from '../../../shared/components/Paginador'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
@@ -46,7 +47,7 @@ export function CampanasView() {
 
       <Tarjeta sinRelleno>
         {error && <EstadoError mensaje={error} onReintentar={recargar} />}
-        {!error && !datos && cargando && <EstadoCarga texto="Cargando campañas…" />}
+        {!error && !datos && cargando && <TablaEsqueleto texto="Cargando campañas…" columnas={4} />}
         {!error && datos && datos.total === 0 && (
           <EstadoVacio
             titulo="Aún no hay campañas"

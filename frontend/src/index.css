@@ -61,6 +61,47 @@
   --text-meta--line-height: 1.4;
 
   --shadow-flotante: 0 8px 24px -12px rgb(24 24 27 / 0.18);
+
+  /*
+    Movimiento: corto y solo con opacity/transform (nada que mueva el layout).
+    entrada  300 ms  pantallas de acceso; se escalona con [animation-delay:60ms], 120 ms…
+    aparecer 200 ms  skeletons: esperan 250 ms, así una carga rápida no muestra ni un destello
+  */
+  --animate-entrada: entrada 300ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-aparecer: aparecer 200ms ease-out 250ms both;
+  /* desplegar 200 ms  lo que aparece desde arriba: menú móvil y avisos (alerta de formulario, conflicto) */
+  --animate-desplegar: desplegar 200ms cubic-bezier(0.2, 0, 0, 1) both;
+
+  @keyframes desplegar {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes entrada {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @layer base {
@@ -83,20 +124,66 @@
     background-color: var(--color-piedra);
   }
 
+  /*
+    Tailwind 4 deja el cursor por defecto en los botones: se devuelve la "manito" a todo lo que se puede
+    pulsar, incluidos los botones nativos que no usan <Boton>. Deshabilitado: lo resuelve cada componente
+    (Boton usa cursor-not-allowed), así que aquí se excluye.
+  */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
   /* Foco visible y coherente en toda la app (teclado). */
   :focus-visible {
     outline: 2px solid var(--color-oliva);
     outline-offset: 2px;
   }
 
+  /* Sin retrasos ni repeticiones: un elemento escalonado no queda invisible y un pulso infinito no parpadea. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
 }
 
 /* Números tabulares (puntajes, tiempos, porcentajes, columnas numéricas): clase tabular-nums de Tailwind. */
+
+/*
+  Entrada de los diálogos (<dialog> nativo): el fondo se oscurece y la ventana aparece con un leve zoom.
+  Solo entrada: Dialogo desmonta su contenido al cerrar, y una salida animada mostraría una caja vacía.
+  @starting-style define el estado inicial al abrir; los navegadores sin soporte simplemente no animan.
+*/
+@layer components {
+  .dialogo-animado[open] {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 180ms ease-out,
+      scale 180ms cubic-bezier(0.2, 0, 0, 1);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+
+  .dialogo-animado[open]::backdrop {
+    background-color: rgb(24 24 27 / 0.4);
+    transition: background-color 180ms ease-out;
+
+    @starting-style {
+      background-color: rgb(24 24 27 / 0);
+    }
+  }
+}

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Boton } from '../../../shared/components/Boton'
 import { EncabezadoPagina } from '../../../shared/components/EncabezadoPagina'
-import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVista'
+import { DetalleEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError } from '../../../shared/components/EstadosVista'
 import { IconoEditar, IconoFlechaIzq } from '../../../shared/components/Iconos'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
@@ -53,7 +54,7 @@ export function RevisionEvaluacionView() {
       </>
     )
   }
-  if (!datos) return <EstadoCarga texto="Cargando evaluación…" />
+  if (!datos) return <DetalleEsqueleto texto="Cargando evaluación…" lineas={5} />
 
   const { evaluacion, segmentos } = datos
   const yaConfirmada = evaluacion.estado === 'ConfirmadaPorSupervisor'

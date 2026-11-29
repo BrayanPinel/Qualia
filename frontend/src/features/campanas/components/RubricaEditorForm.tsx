@@ -26,6 +26,8 @@ interface PropsRubricaEditor {
 /** Editor de un Borrador: nombre y de 1 a 30 criterios. Guardar no exige la suma de 100; publicar sí. */
 export function RubricaEditorForm({ campanaId, rubrica, valoresIniciales, onGuardada, onPublicada }: PropsRubricaEditor) {
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
+  // Solo el criterio recién agregado entra con animación (no los que ya estaban al abrir el editor).
+  const [indiceNuevo, setIndiceNuevo] = useState<number | null>(null)
   const {
     control,
     register,
@@ -72,15 +74,23 @@ export function RubricaEditorForm({ campanaId, rubrica, valoresIniciales, onGuar
             totalCriterios={fields.length}
             register={register}
             errors={errors}
+            animado={indice === indiceNuevo}
             puedeQuitar={fields.length > MINIMO_CRITERIOS}
-            onQuitar={() => remove(indice)}
+            onQuitar={() => {
+              setIndiceNuevo(null)
+              remove(indice)
+            }}
           />
         ))}
         {errorLista && <p className="text-meta font-medium text-error">{errorLista}</p>}
         <Boton
           variante="secundario"
           icono={<IconoMas tamano={18} />}
-          onClick={() => append(criterioVacio())}
+          onClick={() => {
+            // append enfoca el primer campo del criterio nuevo (shouldFocus, por defecto), lo que también lo lleva a la vista.
+            setIndiceNuevo(fields.length)
+            append(criterioVacio(), { shouldFocus: true, focusName: `criterios.${fields.length}.nombre` })
+          }}
           disabled={fields.length >= MAXIMO_CRITERIOS}
           className="self-start"
         >

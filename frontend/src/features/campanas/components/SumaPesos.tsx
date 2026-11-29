@@ -14,7 +14,7 @@ export function SumaPesos({ control }: { control: Control<RubricaFormulario> }) 
     <div
       role="status"
       aria-live="polite"
-      className={`flex flex-wrap items-baseline justify-between gap-2 rounded-lg px-4 py-3 ${valida ? 'bg-exito-fondo text-exito' : 'bg-alerta-fondo text-alerta'}`}
+      className={`flex flex-wrap items-baseline justify-between gap-2 rounded-lg px-4 py-3 transition-colors duration-200 ${valida ? 'bg-exito-fondo text-exito' : 'bg-alerta-fondo text-alerta'}`}
     >
       <p className="text-sm font-medium">
         Suma de pesos: <span className="tabular-nums">{formatearNumero(suma)}</span> / {SUMA_PESOS_REQUERIDA}
