@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { EstadoCarga, EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
+import { TablaEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
 import { IconoFlechaDer, IconoMas } from '../../../shared/components/Iconos'
 import { Tabla, type ColumnaTabla } from '../../../shared/components/Tabla'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
@@ -41,7 +42,7 @@ export function HistorialRubricasCard({ campanaId }: { campanaId: string }) {
   return (
     <Tarjeta titulo="Rúbricas" descripcion="Publicar una versión retira la activa anterior." acciones={nuevaVersion} sinRelleno>
       {error && <EstadoError mensaje={error} onReintentar={recargar} />}
-      {!error && !datos && cargando && <EstadoCarga texto="Cargando rúbricas…" />}
+      {!error && !datos && cargando && <TablaEsqueleto texto="Cargando rúbricas…" filas={2} columnas={5} />}
       {!error && datos && datos.length === 0 && (
         <EstadoVacio titulo="Sin rúbricas todavía" descripcion="Crea la primera versión y publícala para evaluar las llamadas." accion={nuevaVersion} />
       )}

@@ -48,7 +48,7 @@ export function AppLayout() {
           </button>
         </div>
         {menuAbierto && (
-          <div id="menu-movil" className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-sidebar-activo px-4 py-4">
+          <div id="menu-movil" className="max-h-[calc(100vh-4rem)] animate-desplegar overflow-y-auto border-t border-sidebar-activo px-4 py-4">
             <MenuNavegacion onNavegar={() => setMenuAbierto(false)} />
           </div>
         )}

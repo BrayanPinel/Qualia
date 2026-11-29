@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVista'
+import { TablaEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError } from '../../../shared/components/EstadosVista'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
 import { cargarDatosRevision } from '../../revision/api/revisionApi'
@@ -26,7 +27,11 @@ export function ResolverDisputaPanel({ disputaId, llamadaId, onResuelta }: Props
   }
 
   if (error) return <EstadoError mensaje={error} onReintentar={recargar} />
-  if (!datos) return <EstadoCarga texto="Cargando evaluación…" />
+  if (!datos) return (
+    <div className="overflow-hidden rounded-lg border border-borde bg-superficie">
+      <TablaEsqueleto texto="Cargando evaluación…" filas={4} columnas={5} />
+    </div>
+  )
 
   return (
     <div className="flex flex-col gap-6">

@@ -120,7 +120,9 @@ export function CampoCasilla({ etiqueta, error, ayuda, ...props }: PropsComunes 
 export function AlertaFormulario({ mensaje }: { mensaje: string | null }) {
   if (!mensaje) return null
   return (
-    <div role="alert" className="rounded-lg border border-error/30 bg-error-fondo px-4 py-3 text-sm text-error">
+    // Aparece desde arriba para llevar la vista al mensaje del backend. Los errores bajo cada campo no se animan:
+    // cambian mientras se escribe y temblarían.
+    <div role="alert" className="animate-desplegar rounded-lg border border-error/30 bg-error-fondo px-4 py-3 text-sm text-error">
       {mensaje}
     </div>
   )

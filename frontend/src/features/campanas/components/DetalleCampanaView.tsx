@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { Boton } from '../../../shared/components/Boton'
 import { Dialogo } from '../../../shared/components/Dialogo'
 import { EncabezadoPagina } from '../../../shared/components/EncabezadoPagina'
-import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVista'
+import { DetalleEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError } from '../../../shared/components/EstadosVista'
 import { IconoEditar, IconoFlechaIzq } from '../../../shared/components/Iconos'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
 import { obtenerCampana } from '../api/campanasApi'
@@ -34,7 +35,7 @@ export function DetalleCampanaView() {
       </>
     )
   }
-  if (!campana) return <EstadoCarga texto="Cargando campaña…" />
+  if (!campana) return <DetalleEsqueleto texto="Cargando campaña…" />
 
   const acciones = (
     <>

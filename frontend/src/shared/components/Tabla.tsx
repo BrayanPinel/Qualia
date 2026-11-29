@@ -39,7 +39,7 @@ export function Tabla<T>({ columnas, filas, claveFila, descripcion }: PropsTabla
         </thead>
         <tbody>
           {filas.map((fila) => (
-            <tr key={claveFila(fila)} className="h-13 border-b border-borde last:border-b-0 hover:bg-alabastro">
+            <tr key={claveFila(fila)} className="h-13 border-b border-borde transition-colors duration-150 last:border-b-0 hover:bg-alabastro">
               {columnas.map((c) => (
                 <td
                   key={c.clave}

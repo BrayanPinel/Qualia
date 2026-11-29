@@ -31,13 +31,20 @@ export function SelectorEvidencias<T extends ConCriterios>({ indice, control, re
   const porId = new Map(segmentos.map((s) => [s.id, s]))
 
   const [elegido, setElegido] = useState('')
+  // Solo la evidencia recién agregada entra con animación.
+  const [indiceNuevo, setIndiceNuevo] = useState<number | null>(null)
 
   /** La cita arranca con el texto completo del segmento; el supervisor la recorta. */
   const agregar = () => {
     const segmento = porId.get(elegido)
     if (!segmento) return
     const evidencia = { segmentoId: segmento.id, citaTextual: segmento.textoRedactado.trim().slice(0, LONGITUD_MAXIMA_CITA) }
-    append(evidencia as FieldArray<T, ArrayPath<T>>)
+    // El foco va a la cita nueva para recortarla enseguida (y la lleva a la vista).
+    setIndiceNuevo(evidencias.length)
+    append(evidencia as FieldArray<T, ArrayPath<T>>, {
+      shouldFocus: true,
+      focusName: `criterios.${indice}.evidencias.${evidencias.length}.citaTextual`,
+    })
     setElegido('')
   }
 
@@ -48,13 +55,16 @@ export function SelectorEvidencias<T extends ConCriterios>({ indice, control, re
         const segmento = porId.get(e.segmentoId)
         const error = errorCriterio?.[j]
         return (
-          <div key={e.id} className="flex flex-col gap-2 rounded-lg bg-alabastro p-3">
+          <div key={e.id} className={`flex flex-col gap-2 rounded-lg bg-alabastro p-3 ${j === indiceNuevo ? 'animate-entrada' : ''}`}>
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2 text-meta text-texto-secundario">
                 <Badge tono="neutro" sinIcono>{segmento?.hablante ?? 'Segmento'}</Badge>
                 {segmento && <span className="tabular-nums">{formatearSegundos(segmento.inicioSeg)}</span>}
               </span>
-              <Boton variante="fantasma" tamano="sm" icono={<IconoX tamano={16} />} onClick={() => remove(j)} aria-label={`Quitar la evidencia ${j + 1}`}>
+              <Boton variante="fantasma" tamano="sm" icono={<IconoX tamano={16} />} onClick={() => {
+                  setIndiceNuevo(null)
+                  remove(j)
+                }} aria-label={`Quitar la evidencia ${j + 1}`}>
                 Quitar
               </Boton>
             </div>

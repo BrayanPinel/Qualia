@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { EncabezadoPagina } from '../../../shared/components/EncabezadoPagina'
-import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVista'
+import { DetalleEsqueleto } from '../../../shared/components/Esqueletos'
+import { EstadoError } from '../../../shared/components/EstadosVista'
 import { IconoFlechaIzq } from '../../../shared/components/Iconos'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
@@ -44,7 +45,7 @@ export function RubricaView() {
       </>
     )
   }
-  if (!datos) return <EstadoCarga texto="Cargando rúbrica…" />
+  if (!datos) return <DetalleEsqueleto texto="Cargando rúbrica…" lineas={6} />
 
   if (rubricaId === RUBRICA_NUEVA) {
     // ?base=<id> restaura una versión anterior como nueva; sin él se parte de la activa (o de la más reciente).
