@@ -442,6 +442,8 @@ En `GET /api/empresas/{empresaId}/campanas`, AdminEmpresa y Auditor reciben las 
 |---|---|---|---|
 | GET /api/empresas/{empresaId}/agentes/me/scorecard | Agente | Query: campanaId, periodo | 200 ScorecardDto |
 | GET /api/empresas/{empresaId}/agentes/{id}/scorecard | AdminEmpresa; Supervisor asignado | Query: campanaId, periodo | 200 ScorecardDto |
+| GET /api/empresas/{empresaId}/agentes/me/historial | Agente; plan con TENDENCIA | Query: campanaId, hasta (YYYY-MM), meses (1–12, por defecto 6) | 200 HistorialAgenteDto; 403 FUNCION_NO_INCLUIDA |
+| GET /api/empresas/{empresaId}/agentes/{id}/historial | AdminEmpresa; Supervisor asignado; plan con TENDENCIA | Query: campanaId, hasta, meses | 200 HistorialAgenteDto; 403 FUNCION_NO_INCLUIDA |
 | GET /api/empresas/{empresaId}/campanas/{id}/scorecards | AdminEmpresa; Supervisor asignado | Query: periodo y paginación | 200 PaginaDto<ScorecardDto> |
 | GET /api/empresas/{empresaId}/reportes/campanas/{id} | AdminEmpresa; Supervisor asignado; Auditor | Query: periodo | 200 ReporteCampanaDto agregado |
 
@@ -525,6 +527,8 @@ ResultadoCriterioDto { criterioId: id, nombre: string, peso: decimal, puntajeIA:
 EvidenciaDto { segmentoId: id, citaTextual: string, inicioSeg: decimal, finSeg: decimal, hablante: string, textoSegmento: string }
 DisputaDto { id: id, empresaId: id, evaluacionId: id, llamadaId: id, estado: "Abierta" | "Resuelta", motivo: string, resolucion?: string, resueltaPorId?: id, creadaEn: datetime, resueltaEn?: datetime }
 ScorecardDto { empresaId: id, agenteId: id, campanaId: id, periodo: string, llamadasEvaluadas: integer, llamadasConfirmadas: integer, llamadasElegibles: integer, muestraSuficiente: boolean, puntajePromedio?: decimal, tendencia?: decimal, promedioCampana?: decimal, criticosFallidos: integer, criterios: PromedioCriterioDto[] }
+HistorialAgenteDto { empresaId: id, agenteId: id, campanaId: id, meses: MesHistorialDto[] }  // del mes más antiguo al más reciente
+MesHistorialDto { periodo: string, llamadasElegibles: integer, muestraSuficiente: boolean, puntajePromedio?: decimal, promedioCampana?: decimal }
 PromedioCriterioDto { rubricaId: id, version: integer, criterioId: id, nombre: string, promedio: decimal, cantidad: integer }
 ReporteCampanaDto { empresaId: id, campanaId: id, periodo: string, llamadasElegibles: integer, muestraSuficiente: boolean, promedio?: decimal, criticosFallidos: integer }
 ErrorDto { status: integer, codigo: string, mensaje: string, errores?: Map<string,string[]>, traceId: string }

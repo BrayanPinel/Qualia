@@ -24,8 +24,67 @@ public sealed class ConsultasDesempeno(
     IValidator<FiltroScorecardDto> validadorScorecard,
     IValidator<FiltroScorecardsCampanaDto> validadorScorecardsCampana,
     IValidator<FiltroReporteDto> validadorReporte,
+    IValidator<FiltroHistorialDto> validadorHistorial,
     TimeProvider reloj)
 {
+    /// GET /api/empresas/{empresaId}/agentes/me/historial — evolución mensual propia del agente (función TENDENCIA).
+    public async Task<HistorialAgenteDto> HistorialPropioAsync(FiltroHistorialDto filtro, CancellationToken ct)
+    {
+        var agente = usuarioActual.RequerirRol(RolEmpresa.Agente);
+        await validadorHistorial.ValidarOLanzarAsync(filtro, ct);
+
+        var campanaId = filtro.CampanaId!.Value;
+        await AsegurarCampanaAsync(campanaId, ct);
+        return await HistorialAsync(agente.EmpresaId, agente.UsuarioId, campanaId, filtro, ct);
+    }
+
+    /// GET /api/empresas/{empresaId}/agentes/{id}/historial — AdminEmpresa o Supervisor asignado (función TENDENCIA).
+    public async Task<HistorialAgenteDto> HistorialAgenteAsync(Guid agenteId, FiltroHistorialDto filtro, CancellationToken ct)
+    {
+        var usuario = usuarioActual.RequerirRol(RolEmpresa.AdminEmpresa, RolEmpresa.Supervisor);
+        await validadorHistorial.ValidarOLanzarAsync(filtro, ct);
+
+        var campanaId = filtro.CampanaId!.Value;
+        await AsegurarCampanaAsync(campanaId, ct);
+        await AsegurarAlcanceAsync(usuario, campanaId, ct);
+
+        if (!await db.Usuarios.AnyAsync(u => u.Id == agenteId && u.Rol == RolEmpresa.Agente, ct))
+        {
+            throw ExcepcionNegocio.NoEncontrado("AGENTE_NO_ENCONTRADO", "El agente no existe.");
+        }
+
+        return await HistorialAsync(usuario.EmpresaId, agenteId, campanaId, filtro, ct);
+    }
+
+    /// Un mes por fila, con las mismas reglas del scorecard: elegibles, mínimo de muestra y comparación por plan.
+    private async Task<HistorialAgenteDto> HistorialAsync(Guid empresaId, Guid agenteId, Guid campanaId, FiltroHistorialDto filtro, CancellationToken ct)
+    {
+        await AsegurarFuncionAsync(empresaId, CodigosFuncionPlan.ScorecardBasico, ct);
+        await AsegurarFuncionAsync(empresaId, CodigosFuncionPlan.Tendencia, ct);
+
+        var minimo = await MinimoMuestraAsync(empresaId, ct);
+        var conComparacion = await plan.TieneFuncionAsync(empresaId, CodigosFuncionPlan.ComparacionCampanas, ct);
+        var hasta = Periodo(filtro.Hasta);
+        var cantidad = filtro.Meses ?? FiltroHistorialDto.MesesPredeterminados;
+
+        var meses = new List<MesHistorialDto>(cantidad);
+        for (var i = cantidad - 1; i >= 0; i--)
+        {
+            var periodo = PeriodoMensual.DesdeFecha(hasta.InicioUtc.AddMonths(-i));
+            var elegibles = (await CargarHechosAsync(campanaId, periodo, ct)).Where(h => h.Elegible).ToList();
+            var propios = elegibles.Where(h => h.AgenteId == agenteId).ToList();
+
+            meses.Add(new MesHistorialDto(
+                periodo.ToString(),
+                propios.Count,
+                propios.Count >= minimo,
+                propios.Count >= minimo ? Promedio(propios) : null,
+                conComparacion && elegibles.Count >= minimo ? Promedio(elegibles) : null));
+        }
+
+        return new HistorialAgenteDto(empresaId, agenteId, campanaId, meses);
+    }
+
     /// GET /api/empresas/{empresaId}/agentes/me/scorecard — el agente consulta su propio desempeño.
     public async Task<ScorecardDto> ScorecardPropioAsync(FiltroScorecardDto filtro, CancellationToken ct)
     {

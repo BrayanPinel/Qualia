@@ -49,3 +49,20 @@ export interface NombreAgente {
   id: string
   nombre: string
 }
+
+/** MesHistorialDto: promedios null sin muestra suficiente; promedioCampana también sin COMPARACION_CAMPANAS. */
+export interface MesHistorialDto {
+  periodo: string
+  llamadasElegibles: number
+  muestraSuficiente: boolean
+  puntajePromedio: number | null
+  promedioCampana: number | null
+}
+
+/** HistorialAgenteDto (función TENDENCIA): meses del más antiguo al más reciente. */
+export interface HistorialAgenteDto {
+  empresaId: string
+  agenteId: string
+  campanaId: string
+  meses: MesHistorialDto[]
+}

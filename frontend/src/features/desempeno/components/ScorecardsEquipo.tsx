@@ -6,6 +6,7 @@ import { Tarjeta } from '../../../shared/components/Tarjeta'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
 import { listarNombresAgentes, listarScorecardsCampana } from '../api/desempenoApi'
 import type { FiltroDesempeno, ScorecardDto } from '../types/desempeno.types'
+import { GraficaEquipo } from './GraficaEquipo'
 import { ScorecardAgenteDetalle } from './ScorecardAgenteDetalle'
 import { TablaScorecards } from './TablaScorecards'
 
@@ -37,6 +38,12 @@ export function ScorecardsEquipo({ filtro, campana }: PropsEquipo) {
         <EstadoVacio titulo="Sin agentes" descripcion="La campaña no tiene agentes asignados ni llamadas evaluadas en el periodo." />
       )}
       {!error && datos && datos.total > 0 && (
+        <section className="flex flex-col gap-3 border-b border-borde px-6 pb-6" aria-label="Comparación del equipo">
+          <h3 className="font-medium">Comparación del equipo</h3>
+          <GraficaEquipo filtro={filtro} nombreAgente={nombreAgente} />
+        </section>
+      )}
+      {!error && datos && datos.total > 0 && (
         <div aria-busy={cargando}>
           <TablaScorecards scorecards={datos.items} nombreAgente={nombreAgente} onVer={setViendo} />
           <Paginador
@@ -55,7 +62,7 @@ export function ScorecardsEquipo({ filtro, campana }: PropsEquipo) {
         descripcion={`${campana} · ${filtro.periodo}`}
         onCerrar={() => setViendo(null)}
       >
-        {viendo && <ScorecardAgenteDetalle agenteId={viendo.agenteId} filtro={filtro} />}
+        {viendo && <ScorecardAgenteDetalle agenteId={viendo.agenteId} nombre={nombreAgente(viendo.agenteId)} filtro={filtro} />}
       </Dialogo>
     </Tarjeta>
   )
