@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthLayout } from '../../../layouts/AuthLayout'
 import { aplicarErroresAlFormulario } from '../../../shared/api/extraerMensajeErrorBackend'
 import { Boton } from '../../../shared/components/Boton'
@@ -15,6 +15,8 @@ const CAMPOS = ['codigoEmpresa', 'nombreEmpresa', 'planId', 'nombreAdministrador
 /** Registro público: crea la empresa, su AdminEmpresa y la suscripción de prueba en una sola operación. */
 export function RegistroEmpresaView() {
   const navegar = useNavigate()
+  // La portada abre el registro con el plan elegido (?plan=id); el schema lo valida igual.
+  const [parametros] = useSearchParams()
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
 
   const {
@@ -25,7 +27,7 @@ export function RegistroEmpresaView() {
   } = useForm<RegistroEmpresaFormulario>({
     resolver: zodResolver(registroEmpresaSchema),
     mode: 'onChange',
-    defaultValues: { codigoEmpresa: '', nombreEmpresa: '', planId: '', nombreAdministrador: '', email: '', password: '' },
+    defaultValues: { codigoEmpresa: '', nombreEmpresa: '', planId: parametros.get('plan') ?? '', nombreAdministrador: '', email: '', password: '' },
   })
 
   const enviar = async (datos: RegistroEmpresaFormulario) => {

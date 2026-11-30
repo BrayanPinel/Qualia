@@ -153,6 +153,16 @@
     outline-offset: 2px;
   }
 
+  /*
+    Desplazamiento suave solo en la portada (enlaces "Cómo funciona" y "Planes"). En el resto de la app los
+    window.scrollTo(0, 0) al cambiar de pantalla deben ser instantáneos. Respeta "reducir movimiento".
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has([data-portada]) {
+      scroll-behavior: smooth;
+    }
+  }
+
   /* Sin retrasos ni repeticiones: un elemento escalonado no queda invisible y un pulso infinito no parpadea. */
   @media (prefers-reduced-motion: reduce) {
     *,
