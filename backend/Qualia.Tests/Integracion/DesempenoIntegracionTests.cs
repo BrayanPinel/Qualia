@@ -7,6 +7,7 @@ using Qualia.Application.Common.Models;
 using Qualia.Application.Features.Desempeno.Dtos;
 using Qualia.Application.Features.Llamadas.Dtos;
 using Qualia.Application.Features.Procesamiento;
+using Qualia.Domain.Suscripciones;
 using Qualia.Infrastructure.Persistence;
 using Qualia.Tests.Integracion.Infraestructura;
 using Norte = Qualia.Infrastructure.Persistence.Semillas.DatosDemo.Norte;
@@ -140,6 +141,60 @@ public sealed class DesempenoIntegracionTests : IAsyncLifetime
             await supervisora.GetAsync($"/api/reportes/campanas/{Norte.Campana}?periodo=2026-13")));
         Assert.Equal("VALIDACION", await CodigoAsync(
             await _api.ClienteComo(Norte.AgenteAndres).GetAsync("/api/agentes/me/scorecard")));
+    }
+
+    [FactConDocker]
+    public async Task El_historial_da_un_mes_por_fila_y_exige_la_funcion_tendencia()
+    {
+        await EvaluarTodoAsync(minimoMuestra: 1);
+        await CambiarFechaAsync(Norte.Llamadas[4], FechaSeptiembre);
+        var ruta = $"historial?campanaId={Norte.Campana}&hasta={Periodo}&meses=3";
+
+        var propio = await QualiaApiFactory.LeerAsync<HistorialAgenteDto>(
+            await _api.ClienteComo(Norte.AgenteAndres).GetAsync($"/api/agentes/me/{ruta}"));
+
+        Assert.Equal(Norte.AgenteAndres, propio.AgenteId);
+        Assert.Equal(["2026-08", "2026-09", Periodo], propio.Meses.Select(m => m.Periodo));
+        var (agosto, septiembre, octubre) = (propio.Meses[0], propio.Meses[1], propio.Meses[2]);
+        Assert.Equal(0, agosto.LlamadasElegibles);
+        Assert.False(agosto.MuestraSuficiente);
+        Assert.Null(agosto.PuntajePromedio);
+        Assert.Null(agosto.PromedioCampana);
+        Assert.Equal(1, septiembre.LlamadasElegibles);
+        Assert.Equal(await PromedioEsperadoAsync(Norte.Llamadas[4]), septiembre.PuntajePromedio);
+        Assert.Equal(2, octubre.LlamadasElegibles);
+        Assert.Equal(await PromedioEsperadoAsync(Norte.Llamadas[0], Norte.Llamadas[2]), octubre.PuntajePromedio);
+        Assert.Equal(
+            await PromedioEsperadoAsync(Norte.Llamadas[0], Norte.Llamadas[1], Norte.Llamadas[2], Norte.Llamadas[3], Norte.Llamadas[5]),
+            octubre.PromedioCampana);
+
+        // La supervisora asignada ve lo mismo; sin "meses" se devuelven 6.
+        var deSupervisora = await QualiaApiFactory.LeerAsync<HistorialAgenteDto>(
+            await _api.ClienteComo(Norte.Supervisora).GetAsync($"/api/agentes/{Norte.AgenteAndres}/{ruta}"));
+        Assert.Equal(propio.Meses, deSupervisora.Meses);
+        var seisMeses = await QualiaApiFactory.LeerAsync<HistorialAgenteDto>(
+            await _api.ClienteComo(Norte.Admin).GetAsync($"/api/agentes/{Norte.AgenteAndres}/historial?campanaId={Norte.Campana}&hasta={Periodo}"));
+        Assert.Equal(6, seisMeses.Meses.Count);
+
+        // Permisos y validación.
+        Assert.Equal("ROL_NO_AUTORIZADO", await CodigoAsync(
+            await _api.ClienteComo(Norte.Auditor).GetAsync($"/api/agentes/{Norte.AgenteAndres}/{ruta}")));
+        Assert.Equal("CAMPANA_NO_ASIGNADA", await CodigoAsync(
+            await _api.ClienteComo(Norte.SupervisorSinCampana).GetAsync($"/api/agentes/{Norte.AgenteAndres}/{ruta}")));
+        Assert.Equal("VALIDACION", await CodigoAsync(
+            await _api.ClienteComo(Norte.AgenteAndres).GetAsync($"/api/agentes/me/historial?campanaId={Norte.Campana}&meses=13")));
+
+        // Con el plan Básico (sin TENDENCIA) el historial no está disponible.
+        await using (var scope = _api.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<QualiaDbContext>();
+            await db.Suscripciones.IgnoreQueryFilters().Where(s => s.EmpresaId == Norte.Empresa)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.PlanId, PlanesCatalogo.BasicoId));
+        }
+
+        var sinFuncion = await _api.ClienteComo(Norte.AgenteAndres).GetAsync($"/api/agentes/me/{ruta}");
+        Assert.Equal(HttpStatusCode.Forbidden, sinFuncion.StatusCode);
+        Assert.Equal("FUNCION_NO_INCLUIDA", await CodigoAsync(sinFuncion));
     }
 
     /// Evalúa todas las llamadas, las deja oficiales y en octubre, y fija el mínimo de muestra de Norte.

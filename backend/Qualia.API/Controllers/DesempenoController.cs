@@ -34,6 +34,20 @@ public sealed class DesempenoController(ConsultasDesempeno desempeno) : Controll
     public async Task<ActionResult<ScorecardDto>> DeAgente(Guid id, [FromQuery] FiltroScorecardDto filtro, CancellationToken ct) =>
         Ok(await desempeno.ScorecardAgenteAsync(id, filtro, ct));
 
+    /// Evolución mensual propia del agente (planes con TENDENCIA). Query: campanaId, hasta (YYYY-MM), meses (1 a 12).
+    [HttpGet("agentes/me/historial")]
+    [EndpointSummary("Mi historial mensual")]
+    [ProducesResponseType<HistorialAgenteDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<HistorialAgenteDto>> HistorialPropio([FromQuery] FiltroHistorialDto filtro, CancellationToken ct) =>
+        Ok(await desempeno.HistorialPropioAsync(filtro, ct));
+
+    /// Evolución mensual de un agente (AdminEmpresa o Supervisor asignado; planes con TENDENCIA).
+    [HttpGet("agentes/{id:guid}/historial")]
+    [EndpointSummary("Historial mensual de un agente")]
+    [ProducesResponseType<HistorialAgenteDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<HistorialAgenteDto>> HistorialDeAgente(Guid id, [FromQuery] FiltroHistorialDto filtro, CancellationToken ct) =>
+        Ok(await desempeno.HistorialAgenteAsync(id, filtro, ct));
+
     /// Scorecards de los agentes de una campaña, paginados.
     [HttpGet("campanas/{id:guid}/scorecards")]
     [EndpointSummary("Scorecards del equipo")]

@@ -48,6 +48,15 @@
   --color-error: #b91c1c;
   --color-error-fondo: #fee2e2;
 
+  /*
+    Series de las gráficas (Recharts). Validadas sobre superficie blanca: croma, separación CVD,
+    visión normal y contraste 3:1. El oliva de marca es demasiado gris para una serie.
+    serie-agente   #4F7A3C  El agente (línea de evolución y barras del equipo)
+    serie-campana  #2A78D6  Promedio de la campaña (línea discontinua y referencia)
+  */
+  --color-serie-agente: #4f7a3c;
+  --color-serie-campana: #2a78d6;
+
   --font-titulo: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
