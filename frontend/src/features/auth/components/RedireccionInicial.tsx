@@ -1,9 +1,10 @@
 import { Navigate } from 'react-router-dom'
 import { rutaInicioPorRol } from '../../../layouts/navegacion'
+import { LandingView } from '../../landing/components/LandingView'
 import { useSesion } from '../context/useSesion'
 
-/** "/" lleva al inicio del rol si hay sesión, o al login si no. */
+/** "/": con sesión lleva al inicio del rol; sin sesión muestra la portada pública. */
 export function RedireccionInicial() {
   const { sesion } = useSesion()
-  return <Navigate to={sesion ? rutaInicioPorRol(sesion.rol) : '/login'} replace />
+  return sesion ? <Navigate to={rutaInicioPorRol(sesion.rol)} replace /> : <LandingView />
 }
