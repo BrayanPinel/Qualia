@@ -7,7 +7,8 @@ using Qualia.Infrastructure.Persistence.Semillas;
 
 namespace Qualia.Infrastructure.Persistence;
 
-/// Preparación de la base de datos al arrancar (solo desarrollo, controlado por configuración):
+/// Preparación de la base de datos al arrancar, controlada por configuración (activa en Development
+/// y en el contenedor o la nube cuando se definen las variables BaseDatos__*):
 /// BaseDatos:AplicarEsquemaAlIniciar: aplica las migraciones Code First (Persistence/Migrations).
 /// Si el proyecto no tuviera migraciones, usa EnsureCreated.
 /// BaseDatos:SembrarDatosDemo: siembra el catálogo de planes y precarga los datos demo.

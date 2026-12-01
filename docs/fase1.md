@@ -5,7 +5,7 @@
 
 **Asignatura:** IS-305 Programación Web
 **Sección:** 1500  
-**Integrantes:** Brayan Pinel, Jonathan Ordoñez, Javier Flores, Marcel Euceda  
+**Integrantes:** Brayan Pinel, Jonathan Ordoñez, Javier Flores  
 **Docente:** CONSTANTINO SORTO REYES
 
 > **Alcance de esta entrega:** definición del producto, análisis, diseño de datos, organización ágil y contratos de interfaz.

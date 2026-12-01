@@ -1,0 +1,8 @@
+# Se instalan y compilan dentro de la imagen; los locales no deben entrar al contexto.
+node_modules
+dist
+# Secretos y configuración local: la URL de la API llega como argumento de build.
+.env
+.env.*
+Dockerfile
+.dockerignore

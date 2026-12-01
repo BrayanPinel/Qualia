@@ -49,11 +49,22 @@ builder.Services.Configure<ApiBehaviorOptions>(o =>
 var modoDemoOpenApi = builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Autenticacion:ModoDemo");
 builder.Services.AddOpenApi(o => o.AgregarSeguridadQualia(modoDemoOpenApi));
 
+// Cabeceras del proxy de la nube (HTTPS real) y endpoint de salud para Docker y el proveedor.
+builder.Services.AgregarProxyInversoQualia();
+builder.Services.AgregarSaludQualia();
+
 var app = builder.Build();
+
+// Primero de todo: el resto del pipeline debe ver el esquema real (https) de la petición.
+app.UsarProxyInversoQualia();
+
+// Migraciones y datos demo según BaseDatos:AplicarEsquemaAlIniciar y BaseDatos:SembrarDatosDemo.
+// En Development vienen activos en appsettings.Development.json; en un contenedor o en la nube
+// se activan con variables de entorno (BaseDatos__AplicarEsquemaAlIniciar=true).
+await InicializadorBaseDatos.InicializarAsync(app.Services, app.Configuration);
 
 if (app.Environment.IsDevelopment())
 {
-    await InicializadorBaseDatos.InicializarAsync(app.Services, app.Configuration);
     app.MapOpenApi();
     app.MapScalarApiReference();
 
@@ -75,6 +86,7 @@ app.UseCors(PoliticaCors.Nombre);
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHealthChecks(SaludApi.Ruta);
 
 app.Run();
 

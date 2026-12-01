@@ -5,7 +5,7 @@
 
 **Asignatura:** IS-305 Programación Web
 **Sección:** 1500  
-**Integrantes:** Brayan Pinel, Jonathan Ordoñez, Javier Flores, Marcel Euceda  
+**Integrantes:** Brayan Pinel, Jonathan Ordoñez, Javier Flores  
 **Docente:** CONSTANTINO SORTO REYES
 
 > **Alcance de esta entrega:** backend transaccional en .NET 10 con PostgreSQL: Clean Architecture con Vertical Slicing, persistencia Code First con aislamiento por empresa mediante Global Query Filters, seguridad con JWT, validación con FluentValidation y un formato de error único, motor de evaluación con IA y la batería de pruebas automatizadas.

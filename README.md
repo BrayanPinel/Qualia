@@ -13,7 +13,6 @@ Qualia es una plataforma web SaaS B2B dirigida a centros de contacto para gestio
   * Brayan Pinel
   * Jonathan Ordoñez
   * Javier Flores
-  * Marcel Euceda
 
 ---
 
@@ -33,8 +32,8 @@ Este proyecto respeta los requerimientos del _Zero-Cost Stack_ y las prácticas 
 * **Validación:** Zod + React Hook Form (en simetría con el backend).
 
 ### DevOps & Despliegue Cloud
-* **Local:** Docker Multi-stage y Docker Compose efímero.
-* **Producción (Cloud gratuita):** Microsoft Azure
+* **Local:** Dockerfile multi-stage para la API (SDK → runtime ASP.NET sobre Alpine) y para el frontend (Node → Nginx), y Docker Compose que levanta PostgreSQL + API + frontend con un solo comando.
+* **Producción (Cloud gratuita):** Neon (PostgreSQL), Render (API en Docker) y Vercel (frontend).
 
 ---
 
@@ -48,4 +47,28 @@ El proyecto se divide en dos aplicaciones principales separadas físicamente:
 ├── backend/           # Solución .NET bajo Clean Architecture
 ├── frontend/          # Aplicación React/Vite bajo Vertical Slicing
 ├── docs/              # Documentación, diagramas ERD y contratos de interfaz
-└── infra/             # Docker para la orquestación local para desarrollo
+├── infra/             # PostgreSQL en Docker para el desarrollo diario
+├── docker-compose.yml # Sistema completo en contenedores (db + api + web)
+└── example.env        # Plantilla de variables del docker-compose.yml de la raíz
+```
+
+## Levantar todo con Docker
+
+Requisito: Docker Desktop encendido.
+
+```powershell
+copy example.env .env      # completar POSTGRES_PASSWORD, JWT_KEY y AUDIO_CLAVE_FIRMA (mín. 32 caracteres)
+docker compose up --build
+```
+
+| Servicio | Dirección |
+|---|---|
+| Frontend | http://localhost:3000 |
+| API | http://localhost:8080/api |
+| Salud de la API | http://localhost:8080/health |
+
+Al arrancar, la API aplica las migraciones y siembra los datos demo (empresas `demo-norte` y `demo-sur`, contraseña `Qualia-Demo-2026`). La IA corre en modo `Simulado`; para usar Deepgram y Groq, poner `IA_MODO=Real` y sus claves en `.env`. Los audios subidos se guardan en el volumen `audios`.
+
+- `docker compose down` detiene todo y conserva los datos; `docker compose down -v` también borra la base de datos y los audios.
+- La base no publica puerto, así que no choca con el PostgreSQL de `infra/` (5432).
+- `VITE_API_BASE_URL` se fija al construir la imagen del frontend: si cambia, hay que reconstruir con `docker compose up --build`.

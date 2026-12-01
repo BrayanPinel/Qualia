@@ -1,0 +1,16 @@
+# Lo que no debe entrar al contexto de construcción de la API:
+# compilados locales, secretos, pruebas y datos generados en desarrollo.
+**/bin/
+**/obj/
+**/.env
+**/*.user
+.vs/
+.vscode/
+.idea/
+
+Qualia.Tests/
+herramientas/
+
+Qualia.API/RespuestasIA/
+Qualia.API/AudiosDemo/cargas/
+Qualia.API/AudiosDemo/nota-whatsapp.*
