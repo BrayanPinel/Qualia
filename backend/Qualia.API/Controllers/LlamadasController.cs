@@ -30,8 +30,8 @@ public sealed class LlamadasController(
     /// Procesamiento:CargaManualHabilitada sea true (activo en Development).
     [HttpPost]
     [Consumes("multipart/form-data")]
-    [RequestSizeLimit(CargarLlamada.TamanoMaximoBytes + 1024 * 1024)]
-    [RequestFormLimits(MultipartBodyLengthLimit = CargarLlamada.TamanoMaximoBytes + 1024 * 1024)]
+    [RequestSizeLimit(RegistradorLlamada.TamanoMaximoBytes + 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = RegistradorLlamada.TamanoMaximoBytes + 1024 * 1024)]
     [EndpointSummary("Cargar una grabación")]
     [ProducesResponseType<LlamadaDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ErrorDto>(StatusCodes.Status400BadRequest)]

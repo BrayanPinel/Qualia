@@ -13,9 +13,9 @@ public sealed class CargarLlamadaValidator : AbstractValidator<CargarLlamadaSoli
             .NotEqual(Guid.Empty).WithMessage("El agente es obligatorio.");
 
         RuleFor(x => x.NombreArchivo)
-            .Must(n => CargarLlamada.ExtensionesPermitidas.Contains(Path.GetExtension(n ?? string.Empty).ToLowerInvariant()))
+            .Must(n => RegistradorLlamada.ExtensionesPermitidas.Contains(Path.GetExtension(n ?? string.Empty).ToLowerInvariant()))
             .OverridePropertyName("audio")
-            .WithMessage($"Formato no admitido. Formatos permitidos: {string.Join(", ", CargarLlamada.ExtensionesPermitidas)}.");
+            .WithMessage($"Formato no admitido. Formatos permitidos: {string.Join(", ", RegistradorLlamada.ExtensionesPermitidas)}.");
 
         RuleFor(x => x.FechaLlamada)
             .Must(f => f is null || f.Value.ToUniversalTime() <= reloj.GetUtcNow().UtcDateTime.AddMinutes(5))
