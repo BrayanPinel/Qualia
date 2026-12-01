@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { IconoFlechaIzq } from '../shared/components/Iconos'
 import { Logo } from '../shared/components/Logo'
 
 interface PropsAuthLayout {
@@ -35,7 +36,15 @@ export function AuthLayout({ titulo, descripcion, children, ancho = 'normal' }: 
         <p className="text-meta text-sidebar-texto">Claridad con criterio.</p>
       </aside>
 
-      <main className="flex items-start justify-center px-4 py-10 sm:px-8 lg:items-center lg:py-12">
+      <main className="relative flex items-start justify-center px-4 py-16 sm:px-8 lg:items-center lg:py-16">
+        {/* Salida visible a la portada, con el mismo estilo de los "Volver a…" del resto de la app. */}
+        <Link
+          to="/"
+          className="absolute right-4 top-4 inline-flex h-9 animate-entrada items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-carbon hover:bg-piedra sm:right-8 sm:top-6"
+        >
+          <IconoFlechaIzq tamano={18} />
+          Volver al inicio
+        </Link>
         <div className={`w-full ${ancho === 'amplio' ? 'max-w-2xl' : 'max-w-md'}`}>
           {/* Entrada escalonada (~0,5 s en total); con "reducir movimiento" aparece todo de inmediato. */}
           <Link to="/" aria-label="Qualia, ir a la portada" className="mb-8 block w-fit animate-entrada lg:hidden">
