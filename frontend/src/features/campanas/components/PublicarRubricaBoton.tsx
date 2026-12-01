@@ -48,7 +48,12 @@ export function PublicarRubricaBoton({ rubrica, motivoBloqueo, onPublicada }: Pr
       <Dialogo
         abierto={abierto}
         titulo={`Publicar la versión ${rubrica.version}`}
-        descripcion="La versión activa actual pasará a Retirada y las llamadas nuevas se evaluarán con esta. Una versión publicada ya no se puede editar."
+        descripcion={
+          // La versión 1 es la primera de la campaña: no hay una activa que retirar.
+          rubrica.version === 1
+            ? 'Las llamadas nuevas se evaluarán con esta versión. Una versión publicada ya no se puede editar.'
+            : 'La versión activa actual pasará a Retirada y las llamadas nuevas se evaluarán con esta. Una versión publicada ya no se puede editar.'
+        }
         onCerrar={cerrar}
       >
         <div className="flex flex-col gap-5">

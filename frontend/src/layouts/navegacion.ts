@@ -103,6 +103,12 @@ export function etiquetaPara(item: ItemNavegacion, rol: Rol): string {
   return item.etiquetaPorRol?.[rol] ?? item.etiqueta
 }
 
+/** ¿El rol puede abrir esta ruta? Las rutas fuera del menú (por ejemplo una 404) se dejan pasar. */
+export function rutaPermitidaParaRol(ruta: string, rol: Rol): boolean {
+  const item = NAVEGACION.find((i) => ruta === i.ruta || ruta.startsWith(`${i.ruta}/`))
+  return !item || item.roles.includes(rol)
+}
+
 export function rutaInicioPorRol(rol: Rol): string {
   return rol === 'PlatformAdmin' ? '/plataforma/empresas' : '/inicio'
 }

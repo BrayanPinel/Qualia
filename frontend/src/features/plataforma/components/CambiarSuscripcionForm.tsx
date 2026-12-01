@@ -16,6 +16,10 @@ import type { EmpresaComercialDto } from '../types/plataforma.types'
 
 const CAMPOS = ['planId', 'estado', 'fechaVencimiento', 'permiteExcedente', 'motivo'] as const
 
+// El pago aprobado deja el vencimiento a las 00:00 UTC del mes siguiente, y el formulario guarda el día
+// a las 23:59:59 UTC. Se toma el día del segundo anterior para que guardar sin tocar la fecha no sume un día.
+const diaDeVencimiento = (iso: string) => aFechaInput(new Date(Date.parse(iso) - 1000).toISOString())
+
 interface PropsCambiarSuscripcion {
   empresa: EmpresaComercialDto
   planes: PlanDto[]
@@ -38,7 +42,7 @@ export function CambiarSuscripcionForm({ empresa, planes, onGuardado, onCancelar
     defaultValues: {
       planId: actual?.planId ?? '',
       estado: actual?.estado ?? 'Activa',
-      fechaVencimiento: actual ? aFechaInput(actual.fechaVencimiento) : '',
+      fechaVencimiento: actual ? diaDeVencimiento(actual.fechaVencimiento) : '',
       permiteExcedente: actual?.permiteExcedente ?? false,
       motivo: '',
     },

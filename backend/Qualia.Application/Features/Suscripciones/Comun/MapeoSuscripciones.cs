@@ -47,6 +47,18 @@ public static class MapeoSuscripciones
             saldo.MinutosDisponibles,
             saldo.MinutosExcedentes);
 
+    /// Saldo de un mes que todavía no tiene periodo abierto. El periodo se abre con la
+    /// primera llamada, así que en el mes en curso una suscripción vigente ya tiene derecho
+    /// a los minutos de su plan aunque no exista la fila. Un mes pasado o futuro queda en cero.
+    public static SaldoConsumo SaldoSinPeriodo(
+        Suscripcion? suscripcion,
+        Plan? plan,
+        PeriodoMensual mes,
+        PeriodoMensual mesActual) =>
+        suscripcion is { EsVigente: true } && plan is not null && mes == mesActual
+            ? new SaldoConsumo(plan.MinutosIncluidos, 0m, 0m)
+            : SaldoConsumo.Vacio;
+
     public static ConsumoLlamadaDto AConsumoLlamadaDto(this ConsumoLlamada consumo) =>
         new(
             consumo.Id,

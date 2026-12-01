@@ -49,8 +49,9 @@ public sealed class ConsultarConsumoHandler
             return ErroresSuscripcion.SuscripcionNoEncontrada;
         }
 
+        var mesActual = PeriodoMensual.DesdeFecha(_timeProvider.GetUtcNow().UtcDateTime);
         var mes = string.IsNullOrWhiteSpace(query.Periodo)
-            ? PeriodoMensual.DesdeFecha(_timeProvider.GetUtcNow().UtcDateTime)
+            ? mesActual
             : PeriodoMensual.TryParse(query.Periodo.Trim(), out var parsed)
                 ? parsed
                 : throw new InvalidOperationException("El validador debería haber rechazado un periodo inválido.");
@@ -58,7 +59,10 @@ public sealed class ConsultarConsumoHandler
         var periodo = await _repositorio.ObtenerPeriodoAsync(empresaId, mes, cancellationToken);
         if (periodo is null)
         {
-            return SaldoConsumo.Vacio.AConsumoDto(empresaId, mes);
+            var plan = suscripcion.Plan
+                ?? await _repositorio.ObtenerPlanAsync(suscripcion.PlanId, cancellationToken);
+            return MapeoSuscripciones.SaldoSinPeriodo(suscripcion, plan, mes, mesActual)
+                .AConsumoDto(empresaId, mes);
         }
 
         var totales = await _repositorio.ObtenerTotalesConsumoAsync(empresaId, periodo.Id, cancellationToken);

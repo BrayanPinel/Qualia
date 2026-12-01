@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { AuthLayout } from '../../../layouts/AuthLayout'
-import { rutaInicioPorRol } from '../../../layouts/navegacion'
+import { rutaInicioPorRol, rutaPermitidaParaRol } from '../../../layouts/navegacion'
 import { aplicarErroresAlFormulario } from '../../../shared/api/extraerMensajeErrorBackend'
 import { Boton } from '../../../shared/components/Boton'
 import { AlertaFormulario, CampoTexto } from '../../../shared/components/Formulario'
@@ -31,9 +31,13 @@ export function LoginView() {
     defaultValues: { codigoEmpresa: parametros.get('codigo') ?? '', email: '', password: '' },
   })
 
-  // Al abrir la sesión este mismo componente redirige: a la ruta que se intentó abrir o al inicio del rol.
+  // Al abrir la sesión este mismo componente redirige: a la ruta que se intentó abrir, si el rol puede verla
+  // (puede venir de otra persona que cerró sesión en el mismo navegador), o al inicio del rol.
   const desde = (ubicacion.state as { desde?: string } | null)?.desde
-  if (sesion) return <Navigate to={desde ?? rutaInicioPorRol(sesion.rol)} replace />
+  if (sesion) {
+    const destino = desde && rutaPermitidaParaRol(desde, sesion.rol) ? desde : rutaInicioPorRol(sesion.rol)
+    return <Navigate to={destino} replace />
+  }
 
   const registrada = parametros.has('registrada')
 

@@ -127,7 +127,7 @@ export function GraficaEvolucion({ clave, consultar, nombreAgente }: PropsEvoluc
       {/* La misma información en tabla para lectores de pantalla. */}
       <div className="sr-only">
         <table>
-        <caption>Promedio mensual de {nombreAgente} frente a la campaña</caption>
+        <caption>{nombreAgente === 'Tú' ? 'Tu promedio mensual' : `Promedio mensual de ${nombreAgente}`} frente a la campaña</caption>
         <thead>
           <tr>
             <th scope="col">Mes</th>

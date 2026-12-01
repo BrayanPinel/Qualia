@@ -98,7 +98,9 @@ export function LlamadasView({ bandejaRevision = false }: PropsLlamadasView) {
             descripcion={
               bandejaRevision
                 ? 'Cuando la IA detecte fallas en una evaluación aparecerá aquí.'
-                : 'Prueba con otros filtros o espera a que lleguen nuevas grabaciones.'
+                : filtros.campanaId || filtros.agenteId || filtros.estado
+                  ? 'Prueba con otros filtros o espera a que lleguen nuevas grabaciones.'
+                  : 'Las grabaciones aparecen aquí cuando llegan o cuando se cargan.'
             }
           />
         )}

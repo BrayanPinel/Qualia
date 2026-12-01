@@ -231,7 +231,7 @@ public sealed class RepositorioSuscripciones : IRepositorioSuscripciones
                 : await ObtenerTotalesConsumoAsync(empresaId, periodo.Id, cancellationToken);
 
             var saldo = periodo is null
-                ? SaldoConsumo.Vacio
+                ? MapeoSuscripciones.SaldoSinPeriodo(suscripcion, suscripcion?.Plan, mesActual, mesActual)
                 : new SaldoConsumo(periodo.MinutosContratados, totales.MinutosReservados, totales.MinutosFacturables);
 
             // Una suscripción sin fila de empresa solo ocurre en pruebas aisladas; se muestra un identificador corto.

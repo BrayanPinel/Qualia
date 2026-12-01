@@ -178,6 +178,39 @@ public sealed class SuscripcionesCasosUsoTests
         Assert.Single(pagina.Valor.Items);
     }
 
+    [Fact]
+    public async Task ConsultarConsumo_MesEnCursoSinPeriodo_MuestraMinutosDelPlan()
+    {
+        var repo = new RepositorioSuscripcionesEnMemoria();
+        var empresaId = Guid.NewGuid();
+        repo.EmpresasExistentes.Add(empresaId);
+        var provider = CrearServiceProvider(repo, new ContextoEmpresaFijo(empresaId));
+
+        var creador = provider.GetRequiredService<ICrearSuscripcionInicial>();
+        await creador.CrearInicialAsync(empresaId, PlanesCatalogo.BasicoId, AhoraFijoUtc);
+
+        // Simula el inicio de un mes: el periodo se abre recién con la primera llamada.
+        repo.Periodos.Clear();
+
+        var consultaConsumo = provider.GetRequiredService<ConsultarConsumoHandler>();
+        var mesEnCurso = await consultaConsumo.EjecutarAsync(new ConsultarConsumoQuery("2026-11"));
+        Assert.True(mesEnCurso.EsExitoso);
+        Assert.Equal(1000.00m, mesEnCurso.Valor.MinutosContratados);
+        Assert.Equal(1000.00m, mesEnCurso.Valor.MinutosDisponibles);
+
+        var sinPeriodoIndicado = await consultaConsumo.EjecutarAsync(new ConsultarConsumoQuery(null));
+        Assert.Equal(1000.00m, sinPeriodoIndicado.Valor.MinutosContratados);
+
+        // Un mes pasado sin periodo no tuvo cuota asignada.
+        var mesPasado = await consultaConsumo.EjecutarAsync(new ConsultarConsumoQuery("2026-10"));
+        Assert.True(mesPasado.EsExitoso);
+        Assert.Equal(0m, mesPasado.Valor.MinutosContratados);
+
+        var listarEmpresas = provider.GetRequiredService<ListarEmpresasComercialesHandler>();
+        var pagina = await listarEmpresas.EjecutarAsync(new PaginacionQuery(1, 20));
+        Assert.Equal(1000.00m, pagina.Valor.Items.Single().Consumo!.MinutosContratados);
+    }
+
     private static ServiceProvider CrearServiceProvider(
         RepositorioSuscripcionesEnMemoria repo,
         IContextoEmpresa contexto,
@@ -301,7 +334,10 @@ public sealed class SuscripcionesCasosUsoTests
                 var sub = await ObtenerSuscripcionActualSinContextoAsync(empresaId, cancellationToken);
                 var per = await ObtenerPeriodoAsync(empresaId, mesActual, cancellationToken);
                 var totales = per is null ? TotalesConsumo.Cero : await ObtenerTotalesConsumoAsync(empresaId, per.Id, cancellationToken);
-                var saldo = per is null ? SaldoConsumo.Vacio : new SaldoConsumo(per.MinutosContratados, totales.MinutosReservados, totales.MinutosFacturables);
+                var planSub = sub is null ? null : _planes.FirstOrDefault(p => p.Id == sub.PlanId);
+                var saldo = per is null
+                    ? MapeoSuscripciones.SaldoSinPeriodo(sub, planSub, mesActual, mesActual)
+                    : new SaldoConsumo(per.MinutosContratados, totales.MinutosReservados, totales.MinutosFacturables);
 
                 lista.Add(new EmpresaComercialDto(
                     empresaId,
