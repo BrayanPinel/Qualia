@@ -5,6 +5,7 @@ import { TablaEsqueleto } from '../../../shared/components/Esqueletos'
 import { EstadoError, EstadoVacio } from '../../../shared/components/EstadosVista'
 import { Tarjeta } from '../../../shared/components/Tarjeta'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
+import { nombreIdioma } from '../../../shared/types/campanas.types'
 import { formatearNumero } from '../../../shared/utils/formato'
 import { obtenerReporteCampana } from '../../desempeno/api/desempenoApi'
 import { periodoActual } from '../../desempeno/schemas/filtroDesempeno.schema'
@@ -43,7 +44,10 @@ export function PromediosCampanas({ titulo }: { titulo: string }) {
         <ul className="border-t border-borde">
           {datos.map(({ campana, reporte }) => (
             <li key={campana.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 border-b border-borde px-6 py-4 last:border-b-0 md:grid-cols-[14rem_minmax(0,1fr)_15rem]">
-              <span className="truncate font-medium">{campana.nombre}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate font-medium">{campana.nombre}</span>
+                <span className="text-meta text-texto-secundario">{nombreIdioma(campana.idioma)}</span>
+              </span>
               <div className="col-span-2 row-start-2 flex items-center gap-3 md:col-span-1 md:row-start-auto">
                 <div className="h-1.5 flex-1 rounded-full bg-piedra">
                   {reporte.promedio !== null && <div className="h-1.5 rounded-full bg-oliva" style={{ width: `${reporte.promedio}%` }} />}

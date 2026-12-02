@@ -5,7 +5,7 @@ import { aplicarErroresAlFormulario, leerErrorDto } from '../../../shared/api/ex
 import { Boton } from '../../../shared/components/Boton'
 import { AlertaFormulario, CampoSelector, CampoTexto } from '../../../shared/components/Formulario'
 import { useConsulta } from '../../../shared/hooks/useConsulta'
-import type { CampanaDto } from '../../../shared/types/campanas.types'
+import { nombreIdioma, type CampanaDto } from '../../../shared/types/campanas.types'
 import { cargarLlamada, listarAgentesDeCampana } from '../api/llamadasApi'
 import {
   cargarLlamadaSchema,
@@ -42,6 +42,8 @@ export function CargarLlamadaForm({ campanas, onCargada, onCancelar, onDeshabili
   })
 
   const campanaId = useWatch({ control, name: 'campanaId' })
+  // La campaña define en qué idioma se transcribe la grabación: se avisa antes de subirla.
+  const campanaElegida = campanas.find((c) => c.id === campanaId)
   const agentes = useConsulta(`cargar-agentes-${campanaId}`, () => {
     if (!campanaId) return Promise.resolve([])
     return listarAgentesDeCampana(campanaId)
@@ -68,6 +70,10 @@ export function CargarLlamadaForm({ campanas, onCargada, onCancelar, onDeshabili
       <CampoSelector
         etiqueta="Campaña"
         error={errors.campanaId?.message}
+        ayuda={
+          campanaElegida &&
+          `Idioma de la campaña: ${nombreIdioma(campanaElegida.idioma)}. La grabación debe estar en ese idioma para transcribirse bien.`
+        }
         {...register('campanaId', { onChange: () => setValue('agenteId', '', { shouldValidate: true }) })}
       >
         <option value="">Selecciona una campaña</option>
