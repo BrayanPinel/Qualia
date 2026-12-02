@@ -105,3 +105,47 @@ jobs:
           fi
           curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
           echo "Despliegue de la API solicitado a Render."
+
+  # ---------- Despliegue del frontend en Vercel: mismas condiciones que la API ----------
+  # Se publica con la Vercel CLI y el token del dueño del proyecto. La integración Git de Vercel
+  # está apagada (frontend/vercel.json): en el plan Hobby bloquea los commits de quien no es
+  # dueño de la cuenta, y así cualquier integrante puede publicar con un push a main.
+  deploy-frontend:
+    name: Desplegar el frontend en Vercel
+    needs: [docker]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Comprobar los secretos de Vercel
+        id: secretos
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::Faltan VERCEL_TOKEN, VERCEL_ORG_ID o VERCEL_PROJECT_ID; no se desplegó el frontend."
+            echo "listos=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "listos=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secretos.outputs.listos == 'true'
+      - uses: pnpm/action-setup@v4
+        if: steps.secretos.outputs.listos == 'true'
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        if: steps.secretos.outputs.listos == 'true'
+        with:
+          node-version: 24
+      - name: Descargar la configuración del proyecto de Vercel
+        # Trae el Root Directory (frontend) y VITE_API_BASE_URL de producción.
+        if: steps.secretos.outputs.listos == 'true'
+        run: npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Compilar el frontend
+        if: steps.secretos.outputs.listos == 'true'
+        run: npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+      - name: Publicar en producción
+        if: steps.secretos.outputs.listos == 'true'
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
