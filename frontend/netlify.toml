@@ -1,0 +1,18 @@
+# Despliegue del frontend en Netlify (alternativa a Vercel que permite la rúbrica).
+# En Netlify, "Base directory" debe ser "frontend": las rutas de este archivo son relativas a esa carpeta.
+# VITE_API_BASE_URL se configura en el panel de Netlify, no aquí: Vite la escribe en el JS al compilar.
+
+[build]
+  command = "pnpm run build"
+  publish = "dist"
+
+[build.environment]
+  # Misma versión de Node que el Dockerfile y el CI. pnpm sale del campo "packageManager" de package.json.
+  NODE_VERSION = "24"
+
+# SPA: cualquier ruta que no sea un archivo real (/llamadas, /revision/...) devuelve index.html
+# y React Router decide la vista. Sin esto, recargar una ruta interna responde 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
