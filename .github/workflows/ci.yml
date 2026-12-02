@@ -87,11 +87,12 @@ jobs:
         # Solo comprueba que compila; la URL real de la API la pone Vercel al desplegar.
         run: docker build --build-arg VITE_API_BASE_URL=https://ejemplo.invalid/api -t qualia-web:${{ github.sha }} ./frontend
 
-  # ---------- Despliegue de la API: solo en push a main y con todo lo anterior en verde ----------
+  # ---------- Despliegue de la API: solo desde main y con todo lo anterior en verde ----------
+  # Corre con un push a main o con "Run workflow" sobre main; nunca en un Pull Request.
   deploy:
     name: Desplegar la API en Render
     needs: [docker]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
       - name: Llamar al Deploy Hook de Render
