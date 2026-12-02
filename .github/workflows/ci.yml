@@ -1,0 +1,106 @@
+# Integración y despliegue continuos de Qualia.
+# En cada Pull Request a main: lint, pruebas y construcción de las imágenes Docker.
+# En cada push a main: lo mismo y, si todo pasa, se redespliega la API en Render.
+# El frontend lo despliega Vercel por su cuenta con cada push a main.
+name: CI Qualia
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Un push nuevo a la misma rama cancela la ejecución anterior que siga en curso.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------- Frontend: ESLint y compilación (tsc -b + vite build) ----------
+  lint:
+    name: Lint y build del frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          # Toma la versión de pnpm del campo "packageManager".
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run build
+
+  # ---------- Backend: pruebas unitarias y de integración ----------
+  test:
+    name: Pruebas del backend
+    runs-on: ubuntu-latest
+    # ArranqueTests y ConexionPostgresTests leen backend/Qualia.API/.env y necesitan un PostgreSQL;
+    # las demás pruebas crean el suyo con Testcontainers (el runner trae Docker).
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: qualia
+          POSTGRES_PASSWORD: qualia-ci
+          POSTGRES_DB: QualiaDB
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qualia -d QualiaDB"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - name: Crear la .env de la API para las pruebas
+        # Solo apunta al PostgreSQL efímero de este job; no contiene secretos reales.
+        run: echo "ConnectionStrings__PostgresConnection=Host=localhost;Port=5432;Database=QualiaDB;Username=qualia;Password=qualia-ci" > Qualia.API/.env
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release --verbosity normal
+
+  # ---------- Imágenes Docker: solo si el lint y las pruebas pasaron ----------
+  docker:
+    name: Imágenes Docker
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir la imagen de la API
+        run: docker build -t qualia-api:${{ github.sha }} ./backend
+      - name: Construir la imagen del frontend
+        # Solo comprueba que compila; la URL real de la API la pone Vercel al desplegar.
+        run: docker build --build-arg VITE_API_BASE_URL=https://ejemplo.invalid/api -t qualia-web:${{ github.sha }} ./frontend
+
+  # ---------- Despliegue de la API: solo en push a main y con todo lo anterior en verde ----------
+  deploy:
+    name: Desplegar la API en Render
+    needs: [docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar al Deploy Hook de Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::Falta el secreto RENDER_DEPLOY_HOOK_URL; no se desplegó la API."
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+          echo "Despliegue de la API solicitado a Render."
