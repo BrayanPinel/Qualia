@@ -33,7 +33,22 @@ Este proyecto respeta los requerimientos del _Zero-Cost Stack_ y las prácticas 
 
 ### DevOps & Despliegue Cloud
 * **Local:** Dockerfile multi-stage para la API (SDK → runtime ASP.NET sobre Alpine) y para el frontend (Node → Nginx), y Docker Compose que levanta PostgreSQL + API + frontend con un solo comando.
-* **Producción (Cloud gratuita):** Neon (PostgreSQL), Render (API en Docker) y Vercel (frontend).
+* **Producción (Cloud gratuita):** Neon (PostgreSQL), Render (API en Docker) y Netlify (frontend).
+* **Integración continua:** GitHub Actions (`.github/workflows/ci.yml`) con lint, pruebas, imágenes Docker y despliegue de la API.
+
+---
+
+## Aplicación en producción
+
+| Componente | Dirección |
+|---|---|
+| Frontend (Netlify) | https://qualia-f4mf.netlify.app |
+| API (Render) | https://qualia-hlcs.onrender.com/api |
+| Salud de la API | https://qualia-hlcs.onrender.com/health |
+
+Usuarios de prueba: código de empresa `demo-norte` o `demo-sur`, contraseña `Qualia-Demo-2026` (por ejemplo `sofia.supervisora@norte.demo`). La API usa el plan gratuito de Render y se duerme tras 15 minutos sin visitas: la primera petición puede tardar cerca de un minuto.
+
+Cada push a `main` pasa por el pipeline (lint, pruebas e imágenes Docker). Si todo sale bien, la API se redespliega en Render; Netlify publica el frontend con el mismo push. Detalle en [`docs/fase5.md`](docs/fase5.md).
 
 ---
 
