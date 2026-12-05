@@ -87,3 +87,64 @@ Al arrancar, la API aplica las migraciones y siembra los datos demo (empresas `d
 - `docker compose down` detiene todo y conserva los datos; `docker compose down -v` también borra la base de datos y los audios.
 - La base no publica puerto, así que no choca con el PostgreSQL de `infra/` (5432).
 - `VITE_API_BASE_URL` se fija al construir la imagen del frontend: si cambia, hay que reconstruir con `docker compose up --build`.
+
+## Desarrollo local
+
+Para programar a diario, solo PostgreSQL corre en Docker; la API y el frontend se ejecutan directamente en el equipo.
+
+Requisitos: Docker Desktop encendido, SDK de .NET 10 (versión en `backend/global.json`), Node 24 y pnpm 10.
+
+Desde la raíz, preparar las variables de entorno (solo la primera vez):
+
+```powershell
+copy infra\example.env infra\.env
+copy backend\Qualia.API\example.env backend\Qualia.API\.env
+copy frontend\example.env frontend\.env
+```
+
+La contraseña de `infra/.env` debe ser la misma que la de la cadena de conexión en `backend/Qualia.API/.env`.
+
+Levantar la base de datos y la API:
+
+```powershell
+docker compose -f infra/docker-compose.yml up -d --wait
+dotnet run --project backend/Qualia.API      # http://localhost:5008 (documentación en /scalar/v1)
+```
+
+En otra terminal, el frontend:
+
+```powershell
+cd frontend
+pnpm install
+pnpm run dev                                 # http://localhost:5173
+```
+
+En `Development` la API aplica las migraciones y siembra los datos demo al arrancar. La IA está configurada en modo `Real`: sin `Deepgram__ApiKey` y `Groq__ApiKey` en `backend/Qualia.API/.env`, usa el modo `Simulado`.
+
+## Variables de entorno
+
+Cada plantilla `example.env` se copia como `.env` en su misma carpeta. Los archivos `.env` no se versionan.
+
+### Sistema completo en Docker (`example.env`)
+
+| Variable | Descripción |
+|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Usuario, contraseña y nombre de la base de datos. Obligatorias |
+| `JWT_KEY` | Clave para firmar los JWT. Obligatoria, mínimo 32 caracteres |
+| `AUDIO_CLAVE_FIRMA` | Clave para firmar las URL temporales de audio. Obligatoria, mínimo 32 caracteres |
+| `IA_MODO` | `Simulado` (por defecto) o `Real` |
+| `DEEPGRAM_API_KEY`, `GROQ_API_KEY` | Claves de IA, necesarias en modo `Real` |
+
+### Desarrollo local
+
+| Archivo | Variable | Descripción |
+|---|---|---|
+| `infra/example.env` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Credenciales del PostgreSQL local |
+| `backend/Qualia.API/example.env` | `ConnectionStrings__PostgresConnection` | Cadena de conexión; debe coincidir con `infra/.env` |
+| `backend/Qualia.API/example.env` | `Jwt__Key` | Mínimo 32 caracteres. Si falta, en `Development` se usa una clave temporal |
+| `backend/Qualia.API/example.env` | `Audio__ClaveFirma` | Mínimo 32 caracteres. Si falta, se genera una temporal al arrancar |
+| `backend/Qualia.API/example.env` | `Deepgram__ApiKey`, `Groq__ApiKey` | Claves de IA. Si faltan, se usa el modo `Simulado` |
+| `backend/Qualia.API/example.env` | `CORS_ALLOWED_ORIGINS` | Orígenes permitidos, separados por comas. Si falta, en `Development` se permite `http://localhost:5173` |
+| `frontend/example.env` | `VITE_API_BASE_URL` | URL de la API. No es un secreto: queda escrita en el JavaScript compilado |
+
+Las variables de producción (Render y Netlify) están en [`docs/fase5.md`](docs/fase5.md).

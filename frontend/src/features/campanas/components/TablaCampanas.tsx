@@ -11,6 +11,10 @@ interface PropsTablaCampanas {
   onEditar: (campana: CampanaDto) => void
 }
 
+/**
+ * Tabla de las campañas de la empresa con su estado, idioma y rúbrica activa.
+ * El nombre y "Abrir" llevan al detalle de la campaña; `onEditar` recibe la campaña a modificar.
+ */
 export function TablaCampanas({ campanas, onEditar }: PropsTablaCampanas) {
   const columnas: ColumnaTabla<CampanaDto>[] = [
     {

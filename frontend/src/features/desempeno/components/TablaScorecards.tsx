@@ -10,6 +10,10 @@ interface PropsTablaScorecards {
   onVer: (scorecard: ScorecardDto) => void
 }
 
+/**
+ * Tabla de scorecards por agente. Muestra "Muestra insuficiente" cuando no hay puntaje promedio.
+ * `nombreAgente` traduce el id del agente a su nombre y `onVer` recibe el scorecard elegido.
+ */
 export function TablaScorecards({ scorecards, nombreAgente, onVer }: PropsTablaScorecards) {
   const columnas: ColumnaTabla<ScorecardDto>[] = [
     { clave: 'agente', encabezado: 'Agente', celda: (s) => <span className="font-medium">{nombreAgente(s.agenteId)}</span> },

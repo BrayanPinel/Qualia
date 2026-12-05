@@ -15,6 +15,11 @@ interface PropsCrearUsuario {
   onCancelar: () => void
 }
 
+/**
+ * Formulario de alta de un usuario de la empresa.
+ * Llama a `onCreado` cuando el backend confirma el alta y a `onCancelar` si se descarta.
+ * Los errores por campo del backend se muestran bajo cada input; el resto, en la alerta superior.
+ */
 export function CrearUsuarioForm({ onCreado, onCancelar }: PropsCrearUsuario) {
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const {
