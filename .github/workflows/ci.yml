@@ -84,7 +84,7 @@ jobs:
       - name: Construir la imagen de la API
         run: docker build -t qualia-api:${{ github.sha }} ./backend
       - name: Construir la imagen del frontend
-        # Solo comprueba que compila; la URL real de la API la pone Vercel al desplegar.
+        # Solo comprueba que compila; la URL real de la API la pone Netlify al desplegar.
         run: docker build --build-arg VITE_API_BASE_URL=https://ejemplo.invalid/api -t qualia-web:${{ github.sha }} ./frontend
 
   # ---------- Despliegue de la API: solo desde main y con todo lo anterior en verde ----------
