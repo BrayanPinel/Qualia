@@ -8,6 +8,8 @@ namespace Qualia.Application.Features.Suscripciones.Planes;
 /// Implementación del contrato compartido IConsultaPlanService.
 /// Permite a otros módulos consultar límites y funciones del plan contratado
 /// sin acoplarse a entidades internas de suscripción.
+/// Las consultas booleanas devuelven false ante argumentos no válidos
+/// o si la empresa no tiene una suscripción vigente con plan.
 public sealed class ConsultaPlanService : IConsultaPlanService
 {
     private readonly IRepositorioSuscripciones _repositorio;
