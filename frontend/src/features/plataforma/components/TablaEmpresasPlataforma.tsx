@@ -15,6 +15,10 @@ interface PropsTablaEmpresas {
 
 const SIN_DATO = <span className="text-texto-secundario">—</span>
 
+/**
+ * Tabla de las empresas registradas con su plan, suscripción, vencimiento y consumo de minutos.
+ * `onCambiar` recibe la empresa cuya suscripción se quiere modificar.
+ */
 export function TablaEmpresasPlataforma({ empresas, planes, onCambiar }: PropsTablaEmpresas) {
   const nombrePlan = (planId: string) => planes.find((p) => p.id === planId)?.nombre ?? 'Plan no disponible'
 
