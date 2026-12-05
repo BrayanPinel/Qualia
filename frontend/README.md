@@ -1,7 +1,7 @@
 # Qualia: frontend
 
 React 19 + TypeScript + React Compiler (Vite), Tailwind CSS 4, Axios, Zod + React Hook Form y React Router.
-La división del trabajo y las reglas del equipo están en `fase3-division-trabajo.md`.
+La división del trabajo y las reglas del equipo están en [`docs/fase3.md`](../docs/fase3.md).
 
 ## Arranque
 
