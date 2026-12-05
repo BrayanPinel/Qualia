@@ -87,3 +87,36 @@ Al arrancar, la API aplica las migraciones y siembra los datos demo (empresas `d
 - `docker compose down` detiene todo y conserva los datos; `docker compose down -v` también borra la base de datos y los audios.
 - La base no publica puerto, así que no choca con el PostgreSQL de `infra/` (5432).
 - `VITE_API_BASE_URL` se fija al construir la imagen del frontend: si cambia, hay que reconstruir con `docker compose up --build`.
+
+## Desarrollo local
+
+Para programar a diario, solo PostgreSQL corre en Docker; la API y el frontend se ejecutan directamente en el equipo.
+
+Requisitos: Docker Desktop encendido, SDK de .NET 10 (versión en `backend/global.json`), Node 24 y pnpm 10.
+
+Desde la raíz, preparar las variables de entorno (solo la primera vez):
+
+```powershell
+copy infra\example.env infra\.env
+copy backend\Qualia.API\example.env backend\Qualia.API\.env
+copy frontend\example.env frontend\.env
+```
+
+La contraseña de `infra/.env` debe ser la misma que la de la cadena de conexión en `backend/Qualia.API/.env`.
+
+Levantar la base de datos y la API:
+
+```powershell
+docker compose -f infra/docker-compose.yml up -d --wait
+dotnet run --project backend/Qualia.API      # http://localhost:5008 (documentación en /scalar/v1)
+```
+
+En otra terminal, el frontend:
+
+```powershell
+cd frontend
+pnpm install
+pnpm run dev                                 # http://localhost:5173
+```
+
+En `Development` la API aplica las migraciones y siembra los datos demo al arrancar. La IA está configurada en modo `Real`: sin `Deepgram__ApiKey` y `Groq__ApiKey` en `backend/Qualia.API/.env`, usa el modo `Simulado`.
