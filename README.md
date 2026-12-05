@@ -120,3 +120,31 @@ pnpm run dev                                 # http://localhost:5173
 ```
 
 En `Development` la API aplica las migraciones y siembra los datos demo al arrancar. La IA está configurada en modo `Real`: sin `Deepgram__ApiKey` y `Groq__ApiKey` en `backend/Qualia.API/.env`, usa el modo `Simulado`.
+
+## Variables de entorno
+
+Cada plantilla `example.env` se copia como `.env` en su misma carpeta. Los archivos `.env` no se versionan.
+
+### Sistema completo en Docker (`example.env`)
+
+| Variable | Descripción |
+|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Usuario, contraseña y nombre de la base de datos. Obligatorias |
+| `JWT_KEY` | Clave para firmar los JWT. Obligatoria, mínimo 32 caracteres |
+| `AUDIO_CLAVE_FIRMA` | Clave para firmar las URL temporales de audio. Obligatoria, mínimo 32 caracteres |
+| `IA_MODO` | `Simulado` (por defecto) o `Real` |
+| `DEEPGRAM_API_KEY`, `GROQ_API_KEY` | Claves de IA, necesarias en modo `Real` |
+
+### Desarrollo local
+
+| Archivo | Variable | Descripción |
+|---|---|---|
+| `infra/example.env` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Credenciales del PostgreSQL local |
+| `backend/Qualia.API/example.env` | `ConnectionStrings__PostgresConnection` | Cadena de conexión; debe coincidir con `infra/.env` |
+| `backend/Qualia.API/example.env` | `Jwt__Key` | Mínimo 32 caracteres. Si falta, en `Development` se usa una clave temporal |
+| `backend/Qualia.API/example.env` | `Audio__ClaveFirma` | Mínimo 32 caracteres. Si falta, se genera una temporal al arrancar |
+| `backend/Qualia.API/example.env` | `Deepgram__ApiKey`, `Groq__ApiKey` | Claves de IA. Si faltan, se usa el modo `Simulado` |
+| `backend/Qualia.API/example.env` | `CORS_ALLOWED_ORIGINS` | Orígenes permitidos, separados por comas. Si falta, en `Development` se permite `http://localhost:5173` |
+| `frontend/example.env` | `VITE_API_BASE_URL` | URL de la API. No es un secreto: queda escrita en el JavaScript compilado |
+
+Las variables de producción (Render y Netlify) están en [`docs/fase5.md`](docs/fase5.md).
