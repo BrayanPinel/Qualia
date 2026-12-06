@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { aplicarErroresAlFormulario } from '../../../shared/api/extraerMensajeErrorBackend'
 import { Boton } from '../../../shared/components/Boton'
-import { AlertaFormulario, CampoSelector, CampoTexto } from '../../../shared/components/Formulario'
+import { AlertaFormulario, CampoSelector, CampoContrasena, CampoTexto } from '../../../shared/components/Formulario'
 import { ETIQUETA_ROL, ROLES_EMPRESA } from '../../../shared/types/comunes.types'
 import { crearUsuario } from '../api/usuariosApi'
 import { crearUsuarioSchema, type CrearUsuarioEntrada, type CrearUsuarioFormulario } from '../schemas/usuario.schema'
@@ -48,9 +48,8 @@ export function CrearUsuarioForm({ onCreado, onCancelar }: PropsCrearUsuario) {
       <AlertaFormulario mensaje={errorGeneral} />
       <CampoTexto etiqueta="Nombre" autoComplete="off" error={errors.nombre?.message} {...register('nombre')} />
       <CampoTexto etiqueta="Email" type="email" autoComplete="off" error={errors.email?.message} {...register('email')} />
-      <CampoTexto
+      <CampoContrasena
         etiqueta="Contraseña inicial"
-        type="password"
         autoComplete="new-password"
         ayuda="Entre 12 y 128 caracteres. Compártela con la persona por un canal seguro."
         error={errors.password?.message}
