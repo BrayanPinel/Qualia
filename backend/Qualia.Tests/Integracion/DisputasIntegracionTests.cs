@@ -107,6 +107,51 @@ public sealed class DisputasIntegracionTests : IAsyncLifetime
     }
 
     [FactConDocker]
+    public async Task Una_nota_de_70_o_mas_sin_falla_critica_no_se_puede_disputar()
+    {
+        // 80×30 % + 70×20 % + 70×30 % + 55×20 % = 70 exactos.
+        var evaluacion = await AjustarAsync(Norte.Llamadas[0], c => c.Nombre switch
+        {
+            "Verificación de identidad" => 80m,
+            "Cierre y despedida" => 55m,
+            _ => 70m,
+        });
+        Assert.Equal(70m, evaluacion.PuntajeTotal);
+        Assert.DoesNotContain(evaluacion.Criterios, c => c.FalloCritico);
+
+        var respuesta = await DisputarAsync(Norte.AgenteAndres, evaluacion.Id);
+
+        Assert.Equal(HttpStatusCode.Conflict, respuesta.StatusCode);
+        Assert.Equal(GestionDisputas.CodigoEvaluacionAprobada, await CodigoAsync(respuesta));
+        Assert.Equal(0, (await ListarAsync(Norte.AgenteAndres)).Total);
+    }
+
+    [FactConDocker]
+    public async Task Una_nota_menor_a_70_se_puede_disputar()
+    {
+        // Igual que el caso anterior con el cierre un poco más bajo: 69.99.
+        var evaluacion = await AjustarAsync(Norte.Llamadas[0], c => c.Nombre switch
+        {
+            "Verificación de identidad" => 80m,
+            "Cierre y despedida" => 54.95m,
+            _ => 70m,
+        });
+        Assert.Equal(69.99m, evaluacion.PuntajeTotal);
+
+        Assert.Equal(HttpStatusCode.Created, (await DisputarAsync(Norte.AgenteAndres, evaluacion.Id)).StatusCode);
+    }
+
+    [FactConDocker]
+    public async Task Con_falla_critica_se_puede_disputar_aunque_la_nota_sea_aprobatoria()
+    {
+        var evaluacion = await AjustarAsync(Norte.Llamadas[0], c => c.Nombre == "Verificación de identidad" ? 75m : 100m);
+        Assert.True(evaluacion.PuntajeTotal >= 70m);
+        Assert.Contains(evaluacion.Criterios, c => c.FalloCritico);
+
+        Assert.Equal(HttpStatusCode.Created, (await DisputarAsync(Norte.AgenteAndres, evaluacion.Id)).StatusCode);
+    }
+
+    [FactConDocker]
     public async Task El_plan_basico_tambien_permite_disputar()
     {
         var evaluacion = await EvaluacionOficialAsync(Sur.Llamadas[0], Sur.Supervisor);
@@ -136,7 +181,7 @@ public sealed class DisputasIntegracionTests : IAsyncLifetime
 
         var despues = await EvaluacionAsync(Norte.Llamadas[0], Norte.Supervisora);
         Assert.Equal(evaluacion.Revision + 1, despues.Revision);
-        Assert.Equal(EstadoEvaluacion.ConfirmadaPorSupervisor, despues.Estado);
+        Assert.Equal(evaluacion.Estado, despues.Estado);
         Assert.Equal(evaluacion.PuntajeTotal, despues.PuntajeTotal);
 
         var otraVez = await ResolverAsync(Norte.Supervisora, disputa.Id, new { decision = "Mantener", resolucion = Resolucion, revisionEsperada = despues.Revision });
@@ -264,6 +309,8 @@ public sealed class DisputasIntegracionTests : IAsyncLifetime
             var db = scope.ServiceProvider.GetRequiredService<QualiaDbContext>();
             await db.EvaluacionesIA.IgnoreQueryFilters().Where(e => e.Id == evaluacion.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(e => e.RequiereRevision, false));
+            await db.DetallesEvaluacion.IgnoreQueryFilters().Where(d => d.EvaluacionId == evaluacion.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(d => d.PuntajeCriterio, 50m));
         }
 
         Assert.Equal(HttpStatusCode.Created, (await DisputarAsync(Norte.AgenteAndres, evaluacion.Id)).StatusCode);
@@ -285,26 +332,25 @@ public sealed class DisputasIntegracionTests : IAsyncLifetime
         return await EvaluacionAsync(llamadaId, supervisorId);
     }
 
-    private async Task<EvaluacionDto> EvaluacionOficialAsync(Guid llamadaId, Guid supervisorId)
+    /// Evaluación oficial con nota reprobada (60), es decir, disputable.
+    private Task<EvaluacionDto> EvaluacionOficialAsync(Guid llamadaId, Guid supervisorId) =>
+        AjustarAsync(llamadaId, _ => 60m, supervisorId);
+
+    /// La IA evalúa y la supervisora fija las notas con un ajuste completo, que deja la evaluación oficial.
+    private async Task<EvaluacionDto> AjustarAsync(Guid llamadaId, Func<ResultadoCriterioDto, decimal> puntaje, Guid? supervisorId = null)
     {
-        var propuesta = await EvaluarConIAAsync(llamadaId, supervisorId);
-        var confirmada = await _api.ClienteComo(supervisorId).PostAsJsonAsync(
-            $"/api/evaluaciones/{propuesta.Id}/confirmar", new { revisionEsperada = propuesta.Revision });
-
-        if (confirmada.StatusCode != HttpStatusCode.OK)
+        var supervisor = supervisorId ?? Norte.Supervisora;
+        var propuesta = await EvaluarConIAAsync(llamadaId, supervisor);
+        var segmento = (await SegmentosAsync(llamadaId, supervisor))[0];
+        var ajuste = await _api.ClienteComo(supervisor).PutAsJsonAsync($"/api/evaluaciones/{propuesta.Id}/ajuste", new
         {
-            // La IA simulada puede dejar evidencia inválida: se oficializa con un ajuste completo (mismo flujo de B).
-            var segmento = (await SegmentosAsync(llamadaId, supervisorId))[0];
-            var ajuste = await _api.ClienteComo(supervisorId).PutAsJsonAsync($"/api/evaluaciones/{propuesta.Id}/ajuste", new
-            {
-                revisionEsperada = propuesta.Revision,
-                motivo = "Ajuste inicial del supervisor para oficializar la evaluación.",
-                criterios = Ajustes(propuesta, segmento, 60m),
-            });
-            Assert.True(ajuste.IsSuccessStatusCode, await ajuste.Content.ReadAsStringAsync());
-        }
+            revisionEsperada = propuesta.Revision,
+            motivo = "Ajuste inicial del supervisor para oficializar la evaluación.",
+            criterios = Ajustes(propuesta, segmento, puntaje),
+        });
+        Assert.True(ajuste.IsSuccessStatusCode, await ajuste.Content.ReadAsStringAsync());
 
-        return await EvaluacionAsync(llamadaId, supervisorId);
+        return await EvaluacionAsync(llamadaId, supervisor);
     }
 
     private async Task<EvaluacionDto> EvaluacionAsync(Guid llamadaId, Guid usuarioId) =>
@@ -315,10 +361,13 @@ public sealed class DisputasIntegracionTests : IAsyncLifetime
 
     /// Ajuste completo: todos los criterios con el mismo puntaje; el primero con una cita real.
     private static IEnumerable<object> Ajustes(EvaluacionDto evaluacion, SegmentoDto segmento, decimal puntaje) =>
+        Ajustes(evaluacion, segmento, _ => puntaje);
+
+    private static IEnumerable<object> Ajustes(EvaluacionDto evaluacion, SegmentoDto segmento, Func<ResultadoCriterioDto, decimal> puntaje) =>
         evaluacion.Criterios.Select((c, i) => (object)new
         {
             criterioId = c.CriterioId,
-            puntaje,
+            puntaje = puntaje(c),
             justificacion = $"Revisión del criterio {c.Nombre} tras la disputa.",
             evidencias = i == 0
                 ? new object[] { new { segmentoId = segmento.Id, citaTextual = segmento.TextoRedactado[..20] } }

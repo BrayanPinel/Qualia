@@ -4,6 +4,12 @@ namespace Qualia.Domain.Servicios;
 /// para que el total, el cumplimiento y el fallo crítico se calculen igual en todo el sistema.
 public static class CalculadoraPuntaje
 {
+    /// Nota total desde la cual una evaluación se considera aprobada.
+    public const decimal NotaMinimaAprobacion = 70m;
+
+    /// Aprobada: la nota total llega al mínimo y no hay ningún fallo crítico. Una evaluación aprobada no se disputa.
+    public static bool Aprueba(decimal total, bool tieneFalloCritico) => total >= NotaMinimaAprobacion && !tieneFalloCritico;
+
     /// Un criterio se cumple cuando su puntaje es mayor o igual al umbral.
     public static bool Cumple(decimal puntaje, decimal umbralCumplimiento) => puntaje >= umbralCumplimiento;
 

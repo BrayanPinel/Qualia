@@ -8,10 +8,11 @@ using Qualia.Application.Features.Disputas.Dtos;
 using Qualia.Application.Features.Revision.Dtos;
 using Qualia.Domain.Entidades;
 using Qualia.Domain.Enums;
+using Qualia.Domain.Servicios;
 
 namespace Qualia.Application.Features.Disputas;
 
-/// Disputas (HU-05): el agente disputa una evaluación oficial propia; el supervisor asignado a la campaña
+/// Disputas (HU-05): el agente disputa una evaluación oficial propia que no esté aprobada; el supervisor asignado a la campaña
 /// la resuelve. Disputar es un derecho del agente, por eso no depende del plan contratado. "Modificar" y "Mantener" delegan en IRevisionEvaluacion
 /// (revisión humana), que conserva el resultado de IA, audita y controla la concurrencia con revisionEsperada.
 public sealed class GestionDisputas(
@@ -22,11 +23,13 @@ public sealed class GestionDisputas(
     IValidator<FiltroDisputasDto> validadorFiltro,
     IRevisionEvaluacion revision,
     IRegistroAuditoria auditoria,
-    TimeProvider reloj)
+    TimeProvider reloj,
+    IConsultaRevisionVigente revisiones)
 {
     public const string CodigoEvaluacionNoEncontrada = "EVALUACION_NO_ENCONTRADA";
     public const string CodigoEvaluacionFueraDeAlcance = "EVALUACION_FUERA_DE_ALCANCE";
     public const string CodigoEvaluacionNoOficial = "EVALUACION_NO_OFICIAL";
+    public const string CodigoEvaluacionAprobada = "EVALUACION_APROBADA";
     public const string CodigoDisputaAbierta = "DISPUTA_ABIERTA_EXISTENTE";
     public const string CodigoDisputaNoEncontrada = "DISPUTA_NO_ENCONTRADA";
     public const string CodigoDisputaResuelta = "DISPUTA_YA_RESUELTA";
@@ -57,6 +60,12 @@ public sealed class GestionDisputas(
             throw DisputaAbierta();
         }
 
+        if (await EstaAprobadaAsync(evaluacion, ct))
+        {
+            throw ExcepcionNegocio.Conflicto(CodigoEvaluacionAprobada,
+                $"La evaluación está aprobada ({CalculadoraPuntaje.NotaMinimaAprobacion:0} o más, sin fallas críticas); no se puede disputar.");
+        }
+
         var disputa = new Disputa
         {
             EmpresaId = agente.EmpresaId,
@@ -85,6 +94,26 @@ public sealed class GestionDisputas(
         }
 
         return DisputaDto.Desde(disputa, evaluacion.LlamadaId);
+    }
+
+    /// Se decide con las notas vigentes: el ajuste humano, si existe, reemplaza a las de la IA.
+    private async Task<bool> EstaAprobadaAsync(EvaluacionIA evaluacion, CancellationToken ct)
+    {
+        var detalles = await db.DetallesEvaluacion.AsNoTracking()
+            .Include(d => d.Criterio)
+            .Where(d => d.EvaluacionId == evaluacion.Id)
+            .ToListAsync(ct);
+        var ajuste = await revisiones.ObtenerAjusteVigenteAsync(evaluacion.EmpresaId, evaluacion.Id, ct);
+
+        var notas = detalles
+            .Select(d => (
+                Puntaje: ajuste is not null && ajuste.CriteriosPorDetalle.TryGetValue(d.Id, out var humano) ? humano.Puntaje : d.PuntajeCriterio,
+                Criterio: d.Criterio!))
+            .ToList();
+
+        return CalculadoraPuntaje.Aprueba(
+            CalculadoraPuntaje.Total(notas.Select(n => (n.Puntaje, n.Criterio.Peso))),
+            notas.Any(n => CalculadoraPuntaje.EsFalloCritico(n.Criterio.EsCritico, n.Puntaje, n.Criterio.UmbralCumplimiento)));
     }
 
     /// AdminEmpresa: todas las de su empresa. Supervisor: las de sus campañas. Agente: las suyas.

@@ -5,6 +5,7 @@ import { EstadoCarga, EstadoError } from '../../../shared/components/EstadosVist
 import type { Rol } from '../../../shared/types/comunes.types'
 import { formatearNumero } from '../../../shared/utils/formato'
 import { DisputarBoton } from '../../disputas/components/DisputarBoton'
+import { estaAprobada, NOTA_MINIMA_APROBACION } from '../../disputas/utils/aprobacion'
 import { ETIQUETA_ESTADO_EVALUACION, type EvaluacionDto, type EvidenciaDto } from '../types/llamada.types'
 import { CLASE_ENLACE_ACCION } from '../utils/estilos'
 import { ListaCriteriosEvaluacion } from './ListaCriteriosEvaluacion'
@@ -36,8 +37,10 @@ export function EvaluacionLlamadaCard({
       Revisar evaluación
     </Link>
   )
-  // El Agente puede disputar su evaluación solo cuando ya es oficial (módulo de disputas).
-  const disputar = evaluacion?.oficial && rol === 'Agente' && <DisputarBoton evaluacionId={evaluacion.id} />
+  // El Agente puede disputar su evaluación solo cuando ya es oficial y no está aprobada (módulo de disputas).
+  const aprobada = evaluacion ? estaAprobada(evaluacion.puntajeTotal, evaluacion.criterios) : false
+  const puedeDisputar = evaluacion?.oficial && rol === 'Agente'
+  const disputar = puedeDisputar && !aprobada && <DisputarBoton evaluacionId={evaluacion.id} />
 
   return (
     <section className="flex flex-col gap-4" aria-label="Evaluación">
@@ -58,6 +61,11 @@ export function EvaluacionLlamadaCard({
               </p>
             </div>
             {(revisar || disputar) && <div className="flex flex-wrap gap-2">{revisar || disputar}</div>}
+            {puedeDisputar && aprobada && (
+              <p className="text-meta text-texto-secundario">
+                Evaluación aprobada ({NOTA_MINIMA_APROBACION} o más): no se puede disputar.
+              </p>
+            )}
           </div>
         )}
       </div>
