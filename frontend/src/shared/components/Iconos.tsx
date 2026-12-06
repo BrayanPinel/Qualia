@@ -29,6 +29,8 @@ function crearIcono(nombre: string, trazos: ReactNode) {
   return Icono
 }
 
+export const IconoOjo = crearIcono('IconoOjo', <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></>)
+export const IconoOjoTachado = crearIcono('IconoOjoTachado', <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /><path d="m4 4 16 16" /></>)
 export const IconoInicio = crearIcono('IconoInicio', <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M10 21v-6h4v6" /></>)
 export const IconoLlamada = crearIcono('IconoLlamada', <><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></>)
 export const IconoRevision = crearIcono('IconoRevision', <><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>)

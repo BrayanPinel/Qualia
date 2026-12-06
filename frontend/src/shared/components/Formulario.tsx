@@ -1,5 +1,6 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { IconoOjo, IconoOjoTachado } from './Iconos'
 
 // Campos de formulario con etiqueta visible, ayuda y error junto al campo.
 // Se usan con React Hook Form: <CampoTexto etiqueta="Email" error={errors.email?.message} {...register('email')} />.
@@ -59,6 +60,39 @@ export function CampoTexto({ etiqueta, error, ayuda, className = '', ...props }:
         className={`${BASE_CONTROL} h-11 ${bordeSegunError(error)} ${className}`}
         {...props}
       />
+    </Envoltura>
+  )
+}
+
+/** Campo de contraseña con un botón (ojo) para ver u ocultar lo escrito. */
+export function CampoContrasena({ etiqueta, error, ayuda, ...props }: PropsComunes & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const id = useId()
+  const [visible, setVisible] = useState(false)
+  const Icono = visible ? IconoOjoTachado : IconoOjo
+  return (
+    <Envoltura id={id} etiqueta={etiqueta} error={error} ayuda={ayuda}>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? 'text' : 'password'}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy(id, error, ayuda)}
+          // Se oculta el ojo propio de Edge para que no aparezcan dos.
+          className={`${BASE_CONTROL} h-11 pr-12 [&::-ms-reveal]:hidden ${bordeSegunError(error)}`}
+          autoCapitalize="none"
+          spellCheck={false}
+          {...props}
+        />
+        <button
+          type="button"
+          className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-lg text-texto-secundario hover:text-carbon"
+          aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          aria-controls={id}
+          onClick={() => setVisible((v) => !v)}
+        >
+          <Icono />
+        </button>
+      </div>
     </Envoltura>
   )
 }

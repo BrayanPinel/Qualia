@@ -5,7 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthLayout } from '../../../layouts/AuthLayout'
 import { aplicarErroresAlFormulario } from '../../../shared/api/extraerMensajeErrorBackend'
 import { Boton } from '../../../shared/components/Boton'
-import { AlertaFormulario, CampoTexto } from '../../../shared/components/Formulario'
+import { AlertaFormulario, CampoContrasena, CampoTexto } from '../../../shared/components/Formulario'
 import { registrarEmpresa } from '../api/empresasApi'
 import { registroEmpresaSchema, type RegistroEmpresaFormulario } from '../schemas/registroEmpresa.schema'
 import { SelectorPlan } from './SelectorPlan'
@@ -78,9 +78,8 @@ export function RegistroEmpresaView() {
           />
           <CampoTexto etiqueta="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
           <div className="sm:col-span-2">
-            <CampoTexto
+            <CampoContrasena
               etiqueta="Contraseña"
-              type="password"
               autoComplete="new-password"
               ayuda="Entre 12 y 128 caracteres."
               error={errors.password?.message}

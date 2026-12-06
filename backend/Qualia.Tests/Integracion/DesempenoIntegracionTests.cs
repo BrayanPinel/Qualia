@@ -58,6 +58,8 @@ public sealed class DesempenoIntegracionTests : IAsyncLifetime
         Assert.Equal(2, conFalla.LlamadasElegibles);
 
         // Una disputa abierta sigue contando como confirmada, pero no es elegible.
+        // Solo se disputa una nota reprobada.
+        await ReprobarAsync(Norte.Llamadas[2]);
         var evaluacion = await EvaluacionAsync(Norte.Llamadas[2]);
         var disputa = await andres.PostAsJsonAsync($"/api/evaluaciones/{evaluacion.Id}/disputas",
             new { motivo = "No estoy de acuerdo con la nota del saludo." });
@@ -223,6 +225,14 @@ public sealed class DesempenoIntegracionTests : IAsyncLifetime
         var db = scope.ServiceProvider.GetRequiredService<QualiaDbContext>();
         await db.EvaluacionesIA.IgnoreQueryFilters().Where(e => e.LlamadaId == llamadaId)
             .ExecuteUpdateAsync(s => s.SetProperty(e => e.RequiereRevision, true));
+    }
+
+    private async Task ReprobarAsync(Guid llamadaId)
+    {
+        await using var scope = _api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<QualiaDbContext>();
+        await db.DetallesEvaluacion.IgnoreQueryFilters().Where(d => db.EvaluacionesIA.IgnoreQueryFilters().Any(e => e.Id == d.EvaluacionId && e.LlamadaId == llamadaId))
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.PuntajeCriterio, 50m));
     }
 
     private async Task CambiarFechaAsync(Guid llamadaId, DateTime fecha)
