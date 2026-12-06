@@ -6,7 +6,7 @@ import { AuthLayout } from '../../../layouts/AuthLayout'
 import { rutaInicioPorRol } from '../../../layouts/navegacion'
 import { aplicarErroresAlFormulario } from '../../../shared/api/extraerMensajeErrorBackend'
 import { Boton } from '../../../shared/components/Boton'
-import { AlertaFormulario, CampoTexto } from '../../../shared/components/Formulario'
+import { AlertaFormulario, CampoContrasena, CampoTexto } from '../../../shared/components/Formulario'
 import { iniciarSesionPlataforma } from '../api/authApi'
 import { useSesion } from '../context/useSesion'
 import { loginPlataformaSchema, type LoginPlataformaFormulario } from '../schemas/login.schema'
@@ -49,9 +49,8 @@ export function LoginPlataformaView() {
       <form onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-5">
         <AlertaFormulario mensaje={errorGeneral} />
         <CampoTexto etiqueta="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
-        <CampoTexto
+        <CampoContrasena
           etiqueta="Contraseña"
-          type="password"
           autoComplete="current-password"
           error={errors.password?.message}
           {...register('password')}

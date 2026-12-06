@@ -6,7 +6,7 @@ import { AuthLayout } from '../../../layouts/AuthLayout'
 import { rutaInicioPorRol, rutaPermitidaParaRol } from '../../../layouts/navegacion'
 import { aplicarErroresAlFormulario } from '../../../shared/api/extraerMensajeErrorBackend'
 import { Boton } from '../../../shared/components/Boton'
-import { AlertaFormulario, CampoTexto } from '../../../shared/components/Formulario'
+import { AlertaFormulario, CampoContrasena, CampoTexto } from '../../../shared/components/Formulario'
 import { iniciarSesion } from '../api/authApi'
 import { useSesion } from '../context/useSesion'
 import { loginSchema, type LoginFormulario } from '../schemas/login.schema'
@@ -67,9 +67,8 @@ export function LoginView() {
           {...register('codigoEmpresa')}
         />
         <CampoTexto etiqueta="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
-        <CampoTexto
+        <CampoContrasena
           etiqueta="Contraseña"
-          type="password"
           autoComplete="current-password"
           error={errors.password?.message}
           {...register('password')}
